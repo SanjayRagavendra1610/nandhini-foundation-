@@ -12,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js" defer crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./site-published-data.js"></script>
   <script src="./site-data.js"></script>
   <style>
@@ -1231,18 +1232,22 @@
             showToast('Please enter your name and an email or phone number.', true);
             return;
           }
-          if (window.NandhiniStore) {
-            await window.NandhiniStore.addSubmission({
-              type: 'volunteer',
-              name,
-              email,
-              phone,
-              interest: interest || 'general',
-              message
-            });
+          try {
+            if (window.NandhiniStore) {
+              await window.NandhiniStore.addSubmission({
+                type: 'volunteer',
+                name,
+                email,
+                phone,
+                interest: interest || 'general',
+                message
+              });
+            }
+            joinForm.reset();
+            showToast('Thank you! Your volunteer application has been received.');
+          } catch (err) {
+            showToast(err.message || 'Could not submit application right now. Please try again.', true);
           }
-          joinForm.reset();
-          showToast('Thank you! Your volunteer application has been received.');
         });
       }
 
@@ -1257,19 +1262,23 @@
           const frequency = typeRadio && typeRadio.nextElementSibling ? typeRadio.nextElementSibling.textContent.trim() : 'One-time';
           const dedication = (document.getElementById('dedication')?.value || '').trim();
           const comment = (document.getElementById('comment')?.value || '').trim();
-          if (window.NandhiniStore) {
-            await window.NandhiniStore.addSubmission({
-              type: 'donation',
-              amount,
-              frequency,
-              dedication,
-              message: comment
-            });
+          try {
+            if (window.NandhiniStore) {
+              await window.NandhiniStore.addSubmission({
+                type: 'donation',
+                amount,
+                frequency,
+                dedication,
+                message: comment
+              });
+            }
+            donationForm.reset();
+            selectedDonationAmount = '';
+            amountButtons.forEach((b) => b.classList.remove('selected', 'bg-blue-50'));
+            showToast('Thank you! Your ' + amount + ' (' + frequency + ') donation pledge was recorded.');
+          } catch (err) {
+            showToast(err.message || 'Could not record donation pledge right now. Please try again.', true);
           }
-          donationForm.reset();
-          selectedDonationAmount = '';
-          amountButtons.forEach((b) => b.classList.remove('selected', 'bg-blue-50'));
-          showToast('Thank you! Your ' + amount + ' (' + frequency + ') donation pledge was recorded.');
         });
       }
 
@@ -1280,14 +1289,18 @@
           e.preventDefault();
           const email = (document.getElementById('newsletter-email')?.value || '').trim();
           if (!email) return;
-          if (window.NandhiniStore) {
-            await window.NandhiniStore.addSubmission({
-              type: 'newsletter',
-              email
-            });
+          try {
+            if (window.NandhiniStore) {
+              await window.NandhiniStore.addSubmission({
+                type: 'newsletter',
+                email
+              });
+            }
+            newsletterForm.reset();
+            showToast('Subscribed! You will receive Nandhini Foundation updates.');
+          } catch (err) {
+            showToast(err.message || 'Could not subscribe right now. Please try again.', true);
           }
-          newsletterForm.reset();
-          showToast('Subscribed! You will receive Nandhini Foundation updates.');
         });
       }
     });

@@ -1,14 +1,25 @@
 /**
- * Nandhini Foundation — Shared Site Content & Client-Side Admin Store
+ * Nandhini Foundation — Supabase Cloud + Fallback Data Store
  *
- * - Ships with default site data (including the 7 real Nandhini Foundation photos).
- * - Persists admin edits in IndexedDB (large capacity for uploaded images) with
- *   localStorage fallback and BroadcastChannel live tab sync.
- * - Export a fresh copy of this file from admin.html -> Settings -> Download site-data.js
- *   to publish changes permanently to static hosting (GitHub Pages / Netlify / Vercel).
+ * - Connected to isolated nandhini_* tables and nandhini-media Storage bucket on Supabase.
+ * - Uses ONLY the public publishable key (never any secret/service_role key).
+ * - Public visitors read nandhini_site_content and insert into nandhini_submissions.
+ * - Authenticated users listed in nandhini_admins can edit site content, upload images
+ *   to nandhini-media, and manage submissions under strict Postgres RLS.
  */
 (function (global) {
   'use strict';
+
+  const SUPABASE_URL = 'https://snwtnslrcikasepartpg.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__UOy51LBLDzdTvS5Jb0hpg_NyL0sMaL';
+  const STORAGE_BUCKET = 'nandhini-media';
+  const ADMIN_LOGIN_ID = 'nandhini foundation';
+  const ADMIN_LOGIN_MAP = {
+    'nandhini foundation': 'sanjayraga1610vino+nandhini@gmail.com',
+    'nandhinifoundation': 'sanjayraga1610vino+nandhini@gmail.com',
+    'nandhini-foundation': 'sanjayraga1610vino+nandhini@gmail.com',
+    'nandhini_foundation': 'sanjayraga1610vino+nandhini@gmail.com'
+  };
 
   const DEFAULT_SITE_DATA = {
     version: 1,
@@ -191,19 +202,16 @@
     }
   };
 
-  const DB_NAME = 'NandhiniFoundationCMS';
-  const DB_VERSION = 1;
-  const STORE_KV = 'kv';
-  const SITE_KEY = 'site_data';
-  const SUBMISSIONS_KEY = 'submissions';
-  const AUTH_KEY = 'admin_pass_hash';
-  const LS_PREFIX = 'nandhini_cms_';
+  const CACHE_KEY = 'nandhini_site_cache_v2';
   const SYNC_CHANNEL = 'nandhini-site-sync';
-  const DEFAULT_PASSCODE = 'nandhini@2026';
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
+
+  const effectiveDefaults = global.__NANDHINI_PUBLISHED_DATA__
+    ? mergeWithDefaults(global.__NANDHINI_PUBLISHED_DATA__)
+    : DEFAULT_SITE_DATA;
 
   function mergeWithDefaults(saved) {
     const base = clone(DEFAULT_SITE_DATA);
@@ -222,91 +230,38 @@
     };
   }
 
-  let dbPromise = null;
-  function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve) => {
-      if (typeof indexedDB === 'undefined') {
-        resolve(null);
-        return;
-      }
-      try {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_KV)) {
-            db.createObjectStore(STORE_KV);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      } catch (err) {
-        resolve(null);
-      }
-    });
-    return dbPromise;
+  // Lazy singleton Supabase client
+  let sbClient = null;
+  function getClient() {
+    if (sbClient) return sbClient;
+    if (global.supabase && typeof global.supabase.createClient === 'function') {
+      sbClient = global.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          storageKey: 'nandhini-foundation-auth-v1',
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      });
+    }
+    return sbClient;
   }
 
-  async function kvGet(key) {
-    const db = await openDB();
-    if (db) {
-      try {
-        const val = await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_KV, 'readonly');
-          const req = tx.objectStore(STORE_KV).get(key);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-        if (val !== undefined) return val;
-      } catch (e) { /* fallback below */ }
-    }
+  function readLocalCache() {
     try {
-      const raw = localStorage.getItem(LS_PREFIX + key);
-      return raw ? JSON.parse(raw) : undefined;
+      const raw = localStorage.getItem(CACHE_KEY);
+      return raw ? mergeWithDefaults(JSON.parse(raw)) : null;
     } catch (e) {
-      return undefined;
+      return null;
     }
   }
 
-  async function kvSet(key, value) {
-    const db = await openDB();
-    let storedInDb = false;
-    if (db) {
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_KV, 'readwrite');
-          tx.objectStore(STORE_KV).put(value, key);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-        storedInDb = true;
-      } catch (e) { /* try localStorage fallback */ }
-    }
+  function writeLocalCache(data) {
     try {
-      const serialized = JSON.stringify(value);
-      if (!storedInDb || serialized.length < 1800000) {
-        localStorage.setItem(LS_PREFIX + key, serialized);
-      } else {
-        localStorage.removeItem(LS_PREFIX + key);
+      const raw = JSON.stringify(data);
+      if (raw.length < 1500000) {
+        localStorage.setItem(CACHE_KEY, raw);
       }
-    } catch (e) {
-      if (!storedInDb) throw new Error('Storage quota exceeded. Try removing large unused images.');
-    }
-  }
-
-  async function kvDelete(key) {
-    const db = await openDB();
-    if (db) {
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_KV, 'readwrite');
-          tx.objectStore(STORE_KV).delete(key);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (e) { /* ignore */ }
-    }
-    try { localStorage.removeItem(LS_PREFIX + key); } catch (e) { /* ignore */ }
+    } catch (e) { /* ignore quota */ }
   }
 
   function notifySync(type) {
@@ -318,7 +273,7 @@
       }
     } catch (e) { /* ignore */ }
     try {
-      localStorage.setItem(LS_PREFIX + 'sync_ping', JSON.stringify({ type, ts: Date.now() }));
+      localStorage.setItem('nandhini_sync_ping', JSON.stringify({ type, ts: Date.now() }));
     } catch (e) { /* ignore */ }
   }
 
@@ -331,7 +286,7 @@
       }
     } catch (e) { /* ignore */ }
     const storageHandler = (ev) => {
-      if (ev.key === LS_PREFIX + 'sync_ping' && ev.newValue) {
+      if (ev.key === 'nandhini_sync_ping' && ev.newValue) {
         try { callback(JSON.parse(ev.newValue)); } catch (e) { /* ignore */ }
       }
     };
@@ -342,108 +297,220 @@
     };
   }
 
-  async function hashPasscode(pass) {
-    const salted = 'nf_admin_v1::' + String(pass || '');
-    if (global.crypto && global.crypto.subtle) {
-      const buf = new TextEncoder().encode(salted);
-      const digest = await global.crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-    // Lightweight deterministic fallback when crypto.subtle is unavailable on non-HTTPS origins
-    let h = 2166136261;
-    for (let i = 0; i < salted.length; i++) {
-      h ^= salted.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return 'fnv_' + (h >>> 0).toString(16);
+  function resolveAdminEmail(loginInput) {
+    const raw = String(loginInput || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!raw) return '';
+    if (ADMIN_LOGIN_MAP[raw]) return ADMIN_LOGIN_MAP[raw];
+    if (raw.includes('@')) return raw;
+    return '';
   }
 
-  async function getStoredPassHash() {
-    const stored = await kvGet(AUTH_KEY);
-    if (stored) return { hash: stored, isDefault: false };
-    return { hash: await hashPasscode(DEFAULT_PASSCODE), isDefault: true };
+  async function verifyAdminRow(client, user) {
+    if (!client || !user) return null;
+    const { data, error } = await client
+      .from('nandhini_admins')
+      .select('user_id, login_id, display_name')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      user,
+      loginId: data.login_id,
+      displayName: data.display_name
+    };
   }
 
-  async function verifyPasscode(input) {
-    const { hash } = await getStoredPassHash();
-    const candidate = await hashPasscode(input);
-    return candidate === hash;
-  }
-
-  async function changePasscode(currentPass, newPass) {
-    const valid = await verifyPasscode(currentPass);
-    if (!valid) throw new Error('Current passcode is incorrect.');
-    if (!newPass || String(newPass).trim().length < 6) {
-      throw new Error('New passcode must be at least 6 characters.');
+  async function getAdminSession() {
+    const client = getClient();
+    if (!client) return null;
+    const { data, error } = await client.auth.getSession();
+    if (error || !data || !data.session || !data.session.user) return null;
+    const verified = await verifyAdminRow(client, data.session.user);
+    if (!verified) {
+      await client.auth.signOut();
+      return null;
     }
-    const nextHash = await hashPasscode(newPass.trim());
-    await kvSet(AUTH_KEY, nextHash);
+    return verified;
+  }
+
+  async function signInAdmin(loginId, password) {
+    const client = getClient();
+    if (!client) throw new Error('Supabase client failed to load. Please check your internet connection.');
+    const email = resolveAdminEmail(loginId);
+    if (!email) {
+      throw new Error('Unknown Admin Login ID. Use "nandhini foundation".');
+    }
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password: String(password || '')
+    });
+    if (error) {
+      throw new Error('Invalid Admin Login ID or password.');
+    }
+    const verified = await verifyAdminRow(client, data.user);
+    if (!verified) {
+      await client.auth.signOut();
+      throw new Error('This account does not have Nandhini Foundation admin access.');
+    }
+    return verified;
+  }
+
+  async function signOutAdmin() {
+    const client = getClient();
+    if (client) await client.auth.signOut();
+  }
+
+  async function changeAdminPassword(currentPassword, newPassword) {
+    const client = getClient();
+    if (!client) throw new Error('Supabase client unavailable.');
+    if (!newPassword || String(newPassword).trim().length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+    const session = await getAdminSession();
+    if (!session || !session.user || !session.user.email) {
+      throw new Error('Please sign in again before changing your password.');
+    }
+    // Re-verify current password before updating
+    const { error: checkErr } = await client.auth.signInWithPassword({
+      email: session.user.email,
+      password: String(currentPassword || '')
+    });
+    if (checkErr) throw new Error('Current password is incorrect.');
+
+    const { error: updErr } = await client.auth.updateUser({
+      password: String(newPassword).trim()
+    });
+    if (updErr) throw new Error(updErr.message || 'Failed to update password.');
     return true;
   }
 
-  async function isUsingDefaultPasscode() {
-    const { isDefault } = await getStoredPassHash();
-    return isDefault;
-  }
-
   async function loadSiteData() {
-    const saved = await kvGet(SITE_KEY);
-    return mergeWithDefaults(saved);
+    const client = getClient();
+    if (client) {
+      try {
+        const { data, error } = await client
+          .from('nandhini_site_content')
+          .select('data, updated_at')
+          .eq('id', 'main')
+          .maybeSingle();
+        if (!error && data && data.data) {
+          const merged = mergeWithDefaults(data.data);
+          writeLocalCache(merged);
+          return merged;
+        }
+      } catch (e) {
+        // Fallback smoothly to cache/defaults when offline
+      }
+    }
+    return readLocalCache() || clone(effectiveDefaults);
   }
 
   async function saveSiteData(data) {
+    const client = getClient();
+    if (!client) throw new Error('Supabase client unavailable.');
+    const session = await getAdminSession();
+    if (!session) throw new Error('Your admin session expired. Please sign in again.');
+
     const normalized = mergeWithDefaults(data);
-    await kvSet(SITE_KEY, normalized);
+    const { error } = await client
+      .from('nandhini_site_content')
+      .upsert(
+        {
+          id: 'main',
+          data: normalized,
+          updated_at: new Date().toISOString(),
+          updated_by: session.user.id
+        },
+        { onConflict: 'id' }
+      );
+    if (error) throw new Error(error.message || 'Could not save site data to Supabase.');
+    writeLocalCache(normalized);
     notifySync('site_data_updated');
     return normalized;
   }
 
   async function resetSiteData() {
-    await kvDelete(SITE_KEY);
-    notifySync('site_data_updated');
-    return clone(DEFAULT_SITE_DATA);
+    const defaults = clone(DEFAULT_SITE_DATA);
+    return await saveSiteData(defaults);
+  }
+
+  function mapSubmissionRow(row) {
+    return {
+      id: row.id,
+      type: row.type,
+      status: row.status,
+      name: row.name || '',
+      email: row.email || '',
+      phone: row.phone || '',
+      interest: row.interest || '',
+      amount: row.amount || '',
+      frequency: row.frequency || '',
+      dedication: row.dedication || '',
+      message: row.message || '',
+      createdAt: row.created_at
+    };
   }
 
   async function loadSubmissions() {
-    const list = await kvGet(SUBMISSIONS_KEY);
-    return Array.isArray(list) ? list : [];
+    const client = getClient();
+    if (!client) return [];
+    const { data, error } = await client
+      .from('nandhini_submissions')
+      .select('id, type, status, name, email, phone, interest, amount, frequency, dedication, message, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message || 'Failed to load submissions.');
+    return (data || []).map(mapSubmissionRow);
   }
 
   async function addSubmission(entry) {
-    const list = await loadSubmissions();
-    const record = Object.assign(
-      {
-        id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-        createdAt: new Date().toISOString(),
-        status: 'new'
-      },
-      entry
-    );
-    list.unshift(record);
-    await kvSet(SUBMISSIONS_KEY, list);
+    const client = getClient();
+    if (!client) throw new Error('Could not connect to database.');
+    const payload = {
+      type: entry.type,
+      status: 'new',
+      name: entry.name || null,
+      email: entry.email || null,
+      phone: entry.phone || null,
+      interest: entry.interest || null,
+      amount: entry.amount || null,
+      frequency: entry.frequency || null,
+      dedication: entry.dedication || null,
+      message: entry.message || null
+    };
+    const { error } = await client.from('nandhini_submissions').insert(payload);
+    if (error) throw new Error(error.message || 'Could not submit your request.');
     notifySync('submissions_updated');
-    return record;
+    return payload;
   }
 
   async function updateSubmissionStatus(id, status) {
-    const list = await loadSubmissions();
-    const next = list.map((item) => (item.id === id ? Object.assign({}, item, { status }) : item));
-    await kvSet(SUBMISSIONS_KEY, next);
+    const client = getClient();
+    if (!client) throw new Error('Supabase client unavailable.');
+    const { error } = await client
+      .from('nandhini_submissions')
+      .update({ status })
+      .eq('id', id);
+    if (error) throw new Error(error.message || 'Could not update status.');
     notifySync('submissions_updated');
-    return next;
+    return await loadSubmissions();
   }
 
   async function deleteSubmission(id) {
-    const list = await loadSubmissions();
-    const next = list.filter((item) => item.id !== id);
-    await kvSet(SUBMISSIONS_KEY, next);
+    const client = getClient();
+    if (!client) throw new Error('Supabase client unavailable.');
+    const { error } = await client
+      .from('nandhini_submissions')
+      .delete()
+      .eq('id', id);
+    if (error) throw new Error(error.message || 'Could not delete submission.');
     notifySync('submissions_updated');
-    return next;
+    return await loadSubmissions();
   }
 
-  function compressImageFile(file, maxEdge, quality) {
+  function optimizeImageToBlob(file, maxEdge, quality) {
     const limit = maxEdge || 1920;
-    const q = quality || 0.84;
+    const q = quality || 0.85;
     return new Promise((resolve, reject) => {
       if (!file || !file.type || !file.type.startsWith('image/')) {
         reject(new Error('Please choose a valid image file (JPG, PNG, or WebP).'));
@@ -470,13 +537,17 @@
           canvas.height = targetH;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, targetW, targetH);
-          const dataUrl = canvas.toDataURL('image/jpeg', q);
-          resolve({
-            src: dataUrl,
-            width: targetW,
-            height: targetH,
-            orientation
-          });
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                reject(new Error('Could not compress image.'));
+                return;
+              }
+              resolve({ blob, width: targetW, height: targetH, orientation });
+            },
+            'image/jpeg',
+            q
+          );
         };
         img.src = reader.result;
       };
@@ -484,44 +555,64 @@
     });
   }
 
+  async function uploadMediaFile(file, folder) {
+    const client = getClient();
+    if (!client) throw new Error('Supabase client unavailable.');
+    const session = await getAdminSession();
+    if (!session) throw new Error('Please sign in to upload photos.');
+
+    const safeFolder = String(folder || 'uploads').replace(/[^a-z0-9_-]/gi, '');
+    const optimized = await optimizeImageToBlob(file, 1920, 0.85);
+    const filename = safeFolder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+
+    const { error } = await client.storage
+      .from(STORAGE_BUCKET)
+      .upload(filename, optimized.blob, {
+        contentType: 'image/jpeg',
+        cacheControl: '31536000',
+        upsert: true
+      });
+    if (error) throw new Error(error.message || 'Image upload failed.');
+
+    const { data: pub } = client.storage.from(STORAGE_BUCKET).getPublicUrl(filename);
+    return {
+      src: pub.publicUrl,
+      width: optimized.width,
+      height: optimized.height,
+      orientation: optimized.orientation
+    };
+  }
+
   function buildPublishScript(data) {
     const normalized = mergeWithDefaults(data);
-    // Replace DEFAULT_SITE_DATA block inside the current file's template cleanly
-    const jsonBlock = JSON.stringify(normalized, null, 2);
     return (
-      '/* Generated by Nandhini Foundation Admin Panel on ' + new Date().toISOString() + ' */\n' +
+      '/* Exported snapshot from Nandhini Foundation Admin Panel on ' + new Date().toISOString() + ' */\n' +
       '(function (global) {\n' +
       '  "use strict";\n' +
-      '  global.__NANDHINI_PUBLISHED_DATA__ = ' + jsonBlock + ';\n' +
+      '  global.__NANDHINI_PUBLISHED_DATA__ = ' + JSON.stringify(normalized, null, 2) + ';\n' +
       '})(window);\n'
     );
   }
 
-  // If a published override file was loaded alongside site-data.js, merge it as baseline
-  const effectiveDefaults = global.__NANDHINI_PUBLISHED_DATA__
-    ? mergeWithDefaults(global.__NANDHINI_PUBLISHED_DATA__)
-    : DEFAULT_SITE_DATA;
-
   global.NANDHINI_DEFAULTS = effectiveDefaults;
   global.NandhiniStore = {
-    DEFAULT_PASSCODE,
+    SUPABASE_URL,
+    STORAGE_BUCKET,
+    ADMIN_LOGIN_ID,
     clone,
     mergeWithDefaults,
-    loadSiteData: async () => {
-      const saved = await kvGet(SITE_KEY);
-      if (!saved) return clone(effectiveDefaults);
-      return mergeWithDefaults(saved);
-    },
+    getAdminSession,
+    signInAdmin,
+    signOutAdmin,
+    changeAdminPassword,
+    loadSiteData,
     saveSiteData,
     resetSiteData,
     loadSubmissions,
     addSubmission,
     updateSubmissionStatus,
     deleteSubmission,
-    verifyPasscode,
-    changePasscode,
-    isUsingDefaultPasscode,
-    compressImageFile,
+    uploadMediaFile,
     buildPublishScript,
     onSync
   };
