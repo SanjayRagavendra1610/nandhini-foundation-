@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel • Nandhini Foundation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="./site-published-data.js"></script>
+  <script src="./site-data.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --teal: #0d9488;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --surface: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--surface);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background-color: #2563eb; color: #ffffff; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Input & button focus hygiene */
+    .admin-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .admin-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-item:hover { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    .nav-item.is-active { background-color: #2563eb; color: #ffffff; }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      background: #f8fafc;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .dropzone.is-dragover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .preview-portrait-bg {
+      background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.18) 0%, rgba(15, 20, 30, 0.96) 60%, #000000 100%);
+    }
+
+    .dot-bar-mini {
+      display: block;
+      width: 14px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scaleX(0.4);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .dot-bar-mini.is-active {
+      transform: scaleX(1);
+      background: #3b82f6;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ================= LOGIN GATE ================= -->
+  <main id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 sm:p-8 shadow-sm">
+      <div class="flex items-center gap-3.5 mb-6">
+        <img src="./assets/nandhini-foundation-logo.jpeg" alt="Nandhini Trust logo" class="h-12 w-12 rounded-full border border-slate-200 object-contain bg-white p-0.5 shrink-0" />
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 leading-tight">Nandhini Foundation</h1>
+          <p class="text-sm text-slate-500">Website Content Admin Panel</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-passcode" class="block text-sm font-medium text-slate-700 mb-1.5">Admin Passcode</label>
+          <div class="relative">
+            <input type="password" id="login-passcode" autocomplete="current-password" required placeholder="Enter admin passcode" class="admin-input pr-10" />
+            <button type="button" id="toggle-pass-vis" aria-label="Show passcode" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+              <i class="fas fa-eye text-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="login-error" role="alert" class="hidden mt-2 text-xs font-medium text-red-600"></p>
+        </div>
+
+        <button type="submit" id="login-submit" class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+          Sign In to Admin Panel
+        </button>
+      </form>
+
+      <div id="default-pass-hint" class="hidden mt-5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900">
+        First-time default passcode: <code class="font-semibold select-all bg-white px-1.5 py-0.5 rounded border border-blue-200">nandhini@2026</code> — you can change it anytime in Settings.
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <a href="./index.html" class="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-blue-600">
+          <i class="fas fa-arrow-left text-[11px]" aria-hidden="true"></i>Back to Website
+        </a>
+        <span>Local &amp; Static CMS</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= ADMIN WORKSPACE ================= -->
+  <div id="admin-app" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/50 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-slate-900 text-slate-100 transition-transform duration-200 lg:static lg:translate-x-0 flex flex-col shrink-0">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <a href="./index.html" class="flex items-center gap-3 min-w-0">
+          <img src="./assets/nandhini-foundation-logo.jpeg" alt="Nandhini Trust logo" class="h-9 w-9 rounded-full bg-white p-0.5 object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">Nandhini Admin</div>
+            <div class="text-xs text-slate-400 truncate">Foundation CMS</div>
+          </div>
+        </a>
+        <button type="button" id="close-sidebar-btn" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Admin sections">
+        <button type="button" class="nav-item is-active" data-section="overview">
+          <i class="fas fa-th-large w-4 text-center" aria-hidden="true"></i>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-section="hero">
+          <i class="fas fa-images w-4 text-center" aria-hidden="true"></i>
+          <span class="flex-1">Hero Slider</span>
+          <span id="nav-badge-hero" class="tabular-nums rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">7</span>
+        </button>
+        <button type="button" class="nav-item" data-section="mission">
+          <i class="fas fa-chart-bar w-4 text-center" aria-hidden="true"></i>
+          <span>Mission &amp; Stats</span>
+        </button>
+        <button type="button" class="nav-item" data-section="events">
+          <i class="fas fa-calendar-alt w-4 text-center" aria-hidden="true"></i>
+          <span class="flex-1">Events &amp; Drives</span>
+          <span id="nav-badge-events" class="tabular-nums rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">4</span>
+        </button>
+        <button type="button" class="nav-item" data-section="gallery">
+          <i class="fas fa-photo-film w-4 text-center" aria-hidden="true"></i>
+          <span class="flex-1">Gallery</span>
+          <span id="nav-badge-gallery" class="tabular-nums rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">7</span>
+        </button>
+        <button type="button" class="nav-item" data-section="submissions">
+          <i class="fas fa-inbox w-4 text-center" aria-hidden="true"></i>
+          <span class="flex-1">Submissions</span>
+          <span id="nav-badge-submissions" class="tabular-nums rounded-full bg-blue-500/20 px-2 py-0.5 text-xs text-blue-300">0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="settings">
+          <i class="fas fa-sliders-h w-4 text-center" aria-hidden="true"></i>
+          <span>Settings &amp; Publish</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800 space-y-1.5">
+        <a href="./index.html" target="_blank" rel="noopener" class="nav-item">
+          <i class="fas fa-external-link-alt w-4 text-center" aria-hidden="true"></i>
+          <span>View Live Site</span>
+        </a>
+        <button type="button" id="logout-btn" class="nav-item text-slate-400 hover:text-red-300">
+          <i class="fas fa-sign-out-alt w-4 text-center" aria-hidden="true"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 py-3.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-sidebar-btn" aria-label="Open navigation" class="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+          </button>
+          <h2 id="page-title" class="text-lg font-bold text-slate-900 truncate">Overview</h2>
+          <span id="save-status-pill" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>All changes saved
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="top-publish-btn" title="Download site-published-data.js for static deployment" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+            <i class="fas fa-download text-slate-500" aria-hidden="true"></i>Export Publish File
+          </button>
+          <button type="button" id="top-save-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-50">
+            <i class="fas fa-save" aria-hidden="true"></i>Save Changes
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Sections -->
+      <div class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- ===== 1. OVERVIEW ===== -->
+        <section id="section-overview" class="admin-section space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Active Hero Slides</span>
+                <i class="fas fa-images text-blue-600" aria-hidden="true"></i>
+              </div>
+              <div id="ov-hero-count" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">7</div>
+              <button type="button" data-goto="hero" class="mt-2 text-xs font-medium text-blue-600 hover:underline">Manage slides</button>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Upcoming Events</span>
+                <i class="fas fa-calendar-alt text-teal-600" aria-hidden="true"></i>
+              </div>
+              <div id="ov-events-count" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">4</div>
+              <button type="button" data-goto="events" class="mt-2 text-xs font-medium text-blue-600 hover:underline">Edit drives</button>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Gallery Photos</span>
+                <i class="fas fa-photo-film text-indigo-600" aria-hidden="true"></i>
+              </div>
+              <div id="ov-gallery-count" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">7</div>
+              <button type="button" data-goto="gallery" class="mt-2 text-xs font-medium text-blue-600 hover:underline">Organize gallery</button>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Form Submissions</span>
+                <i class="fas fa-inbox text-amber-600" aria-hidden="true"></i>
+              </div>
+              <div id="ov-submissions-count" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0</div>
+              <button type="button" data-goto="submissions" class="mt-2 text-xs font-medium text-blue-600 hover:underline">Open inbox</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-semibold text-slate-900">Hero Slider Quick Strip</h3>
+                <button type="button" data-goto="hero" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  Edit Hero Slider
+                </button>
+              </div>
+              <div id="ov-hero-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900 mb-1">Live Sync &amp; Publishing</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Changes saved here immediately update <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> in your browser. When you are ready to deploy changes publicly for all visitors, download <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">site-published-data.js</code> and replace it in your project folder.
+                </p>
+              </div>
+              <div class="space-y-2">
+                <button type="button" data-goto="hero" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+                  Upload New Hero Photo
+                </button>
+                <a href="./index.html" target="_blank" rel="noopener" class="block w-full text-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                  Preview Homepage
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 2. HERO SLIDER MANAGER ===== -->
+        <section id="section-hero" class="admin-section hidden space-y-6">
+          <!-- Live Interactive Preview -->
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">Live Hero Stage Preview</h3>
+                <p class="text-xs text-slate-500">Preview how landscape and portrait slides frame on desktop vs mobile.</p>
+              </div>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+                <button type="button" id="preview-mode-desktop" class="rounded-md bg-white px-3 py-1.5 text-slate-900 shadow-xs">Desktop 16:9</button>
+                <button type="button" id="preview-mode-mobile" class="rounded-md px-3 py-1.5 text-slate-600 hover:text-slate-900">Mobile 9:16</button>
+              </div>
+            </div>
+
+            <div class="flex justify-center bg-slate-100 rounded-xl p-4">
+              <div id="hero-preview-frame" class="relative w-full aspect-video max-h-[380px] overflow-hidden rounded-lg bg-black shadow-md transition-all duration-200">
+                <div id="hero-preview-backdrop" class="preview-portrait-bg pointer-events-none absolute inset-0 hidden"></div>
+                <img id="hero-preview-img" src="" alt="" class="relative z-[1] h-full w-full object-cover select-none" />
+                <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/45 via-transparent to-black/55"></div>
+                <div class="absolute inset-x-0 bottom-3 z-20 flex items-center justify-between px-4">
+                  <div id="hero-preview-dots" class="flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2.5 py-1.5"></div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="hero-preview-prev" aria-label="Preview previous slide" class="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white hover:bg-blue-600 hover:border-blue-600 transition-colors">
+                      <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="hero-preview-next" aria-label="Preview next slide" class="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white hover:bg-blue-600 hover:border-blue-600 transition-colors">
+                      <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span id="hero-preview-meta" class="truncate font-medium">Slide 1 of 7</span>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="inline-flex items-center gap-2">
+                  <span>Autoplay (ms):</span>
+                  <input type="number" id="hero-autoplay-ms" min="1500" max="10000" step="250" class="admin-input !w-24 !py-1 tabular-nums" />
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="hero-pause-hover" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  <span>Pause on hover</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload / Add Slide Panel -->
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Add Hero Photos</h3>
+            <div id="hero-dropzone" class="dropzone p-6 text-center cursor-pointer">
+              <input type="file" id="hero-file-input" accept="image/*" multiple class="hidden" />
+              <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <i class="fas fa-cloud-upload-alt text-lg" aria-hidden="true"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-800">Drop images here or click to browse</p>
+              <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP. Portrait and landscape orientations are auto-detected and optimized.</p>
+            </div>
+
+            <form id="hero-url-form" class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="hero-url-input" placeholder="Or add by image URL or path (e.g. ./assets/hero/hero-08.jpg)" class="admin-input flex-1" />
+              <select id="hero-url-orientation" class="admin-input sm:!w-36">
+                <option value="landscape">Landscape</option>
+                <option value="portrait">Portrait</option>
+              </select>
+              <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 shrink-0">
+                Add Slide
+              </button>
+            </form>
+          </div>
+
+          <!-- Hero Slides List -->
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-slate-900">Slides Order &amp; Framing</h3>
+              <span id="hero-list-summary" class="text-xs text-slate-500 tabular-nums">7 slides</span>
+            </div>
+            <div id="hero-slides-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ===== 3. MISSION, STATS & ABOUT ===== -->
+        <section id="section-mission" class="admin-section hidden space-y-6">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Mission Intro Banner</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="m-prefix" class="block text-xs font-medium text-slate-600 mb-1">Heading Prefix</label>
+                <input type="text" id="m-prefix" class="admin-input" />
+              </div>
+              <div>
+                <label for="m-highlight" class="block text-xs font-medium text-slate-600 mb-1">Blue Highlight Word</label>
+                <input type="text" id="m-highlight" class="admin-input" />
+              </div>
+              <div>
+                <label for="m-suffix" class="block text-xs font-medium text-slate-600 mb-1">Heading Suffix</label>
+                <input type="text" id="m-suffix" class="admin-input" />
+              </div>
+            </div>
+            <div>
+              <label for="m-subtitle" class="block text-xs font-medium text-slate-600 mb-1">Subtitle</label>
+              <textarea id="m-subtitle" rows="2" class="admin-input"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="m-primary-text" class="block text-xs font-medium text-slate-600 mb-1">Primary Button Label</label>
+                <input type="text" id="m-primary-text" class="admin-input" />
+              </div>
+              <div>
+                <label for="m-secondary-text" class="block text-xs font-medium text-slate-600 mb-1">Secondary Button Label</label>
+                <input type="text" id="m-secondary-text" class="admin-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Impact Counters</h3>
+            <div id="stats-editor-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">About Section</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+              <div class="space-y-2.5">
+                <img id="about-preview-img" src="" alt="" class="w-full aspect-[4/3] rounded-lg border border-slate-200 object-cover bg-slate-100" />
+                <label class="block w-full text-center cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <input type="file" id="about-file-input" accept="image/*" class="hidden" />
+                  Replace About Photo
+                </label>
+              </div>
+              <div class="md:col-span-2 space-y-3">
+                <div>
+                  <label for="about-heading-input" class="block text-xs font-medium text-slate-600 mb-1">Section Heading</label>
+                  <input type="text" id="about-heading-input" class="admin-input" />
+                </div>
+                <div>
+                  <label for="about-p1-input" class="block text-xs font-medium text-slate-600 mb-1">First Paragraph</label>
+                  <textarea id="about-p1-input" rows="3" class="admin-input"></textarea>
+                </div>
+                <div>
+                  <label for="about-p2-input" class="block text-xs font-medium text-slate-600 mb-1">Second Paragraph</label>
+                  <textarea id="about-p2-input" rows="3" class="admin-input"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 4. EVENTS & DRIVES ===== -->
+        <section id="section-events" class="admin-section hidden space-y-6">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Add Upcoming Drive or Camp</h3>
+            <form id="add-event-form" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div>
+                <label for="new-evt-title" class="block text-xs font-medium text-slate-600 mb-1">Event Title</label>
+                <input type="text" id="new-evt-title" required placeholder="e.g. Monthly Blood Donation Camp" class="admin-input" />
+              </div>
+              <div>
+                <label for="new-evt-schedule" class="block text-xs font-medium text-slate-600 mb-1">Date, Location &amp; Time</label>
+                <input type="text" id="new-evt-schedule" required placeholder="e.g. Sunday, Nandhini Medical Centre • 9:00 AM – 3:00 PM" class="admin-input" />
+              </div>
+              <div>
+                <label for="new-evt-image-url" class="block text-xs font-medium text-slate-600 mb-1">Photo Path / URL (optional if uploading below)</label>
+                <input type="text" id="new-evt-image-url" placeholder="./assets/hero/hero-02.jpg" class="admin-input" />
+              </div>
+              <div>
+                <label for="new-evt-file" class="block text-xs font-medium text-slate-600 mb-1">Or Upload Photo</label>
+                <input type="file" id="new-evt-file" accept="image/*" class="admin-input !py-1.5 text-xs" />
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+                  Add Event Card
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-slate-900">Active Events</h3>
+              <span id="events-list-summary" class="text-xs text-slate-500 tabular-nums">4 events</span>
+            </div>
+            <div id="events-editor-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ===== 5. GALLERY MANAGER ===== -->
+        <section id="section-gallery" class="admin-section hidden space-y-6">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Add Gallery Photos</h3>
+            <div id="gallery-dropzone" class="dropzone p-6 text-center cursor-pointer">
+              <input type="file" id="gallery-file-input" accept="image/*" multiple class="hidden" />
+              <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+                <i class="fas fa-photo-film text-lg" aria-hidden="true"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-800">Drop gallery photos here or click to upload</p>
+              <p class="mt-1 text-xs text-slate-500">Images appear in the homepage "In Action" grid with full-size click viewer.</p>
+            </div>
+            <form id="gallery-url-form" class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="gallery-url-input" placeholder="Or paste image URL / path" class="admin-input flex-1" />
+              <input type="text" id="gallery-caption-input" placeholder="Caption (optional)" class="admin-input sm:w-56" />
+              <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 shrink-0">
+                Add Photo
+              </button>
+            </form>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-slate-900">Gallery Items</h3>
+              <span id="gallery-list-summary" class="text-xs text-slate-500 tabular-nums">7 photos</span>
+            </div>
+            <div id="gallery-editor-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ===== 6. SUBMISSIONS INBOX ===== -->
+        <section id="section-submissions" class="admin-section hidden space-y-5">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter submissions">
+                <button type="button" class="sub-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white" data-filter="all">All</button>
+                <button type="button" class="sub-filter-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200" data-filter="volunteer">Volunteers</button>
+                <button type="button" class="sub-filter-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200" data-filter="donation">Donations</button>
+                <button type="button" class="sub-filter-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200" data-filter="newsletter">Newsletter</button>
+              </div>
+              <button type="button" id="export-csv-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-file-csv text-emerald-600" aria-hidden="true"></i>Export CSV
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-2.5 pr-4">Type</th>
+                    <th class="py-2.5 pr-4">Details</th>
+                    <th class="py-2.5 pr-4">Date</th>
+                    <th class="py-2.5 pr-4">Status</th>
+                    <th class="py-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="submissions-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+
+            <div id="submissions-empty" class="hidden py-10 text-center">
+              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <i class="fas fa-inbox text-lg" aria-hidden="true"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">No form submissions yet</p>
+              <p class="mt-1 text-xs text-slate-500 max-w-sm mx-auto">When visitors submit the Volunteer, Donation, or Newsletter forms on <code class="bg-slate-100 px-1 rounded">index.html</code>, their entries appear here automatically.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 7. SETTINGS & PUBLISH ===== -->
+        <section id="section-settings" class="admin-section hidden space-y-6">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Footer Contact Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="set-address" class="block text-xs font-medium text-slate-600 mb-1">Address</label>
+                <input type="text" id="set-address" class="admin-input" />
+              </div>
+              <div>
+                <label for="set-phone" class="block text-xs font-medium text-slate-600 mb-1">Phone Number</label>
+                <input type="text" id="set-phone" class="admin-input" />
+              </div>
+              <div>
+                <label for="set-email" class="block text-xs font-medium text-slate-600 mb-1">Email Address</label>
+                <input type="email" id="set-email" class="admin-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-semibold text-slate-900">Publish &amp; Backup</h3>
+              <p class="mt-1 text-xs text-slate-600">
+                Download <code class="bg-slate-100 px-1.5 py-0.5 rounded">site-published-data.js</code> and replace it in your website folder before deploying so every visitor sees your latest hero slides, events, and stats.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" id="download-publish-btn" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors">
+                <i class="fas fa-download" aria-hidden="true"></i>Download site-published-data.js
+              </button>
+              <button type="button" id="export-json-btn" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fas fa-file-export" aria-hidden="true"></i>Export JSON Backup
+              </button>
+              <label class="inline-flex items-center gap-2 cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <input type="file" id="import-json-input" accept="application/json" class="hidden" />
+                <i class="fas fa-file-import" aria-hidden="true"></i>Import JSON Backup
+              </label>
+              <button type="button" id="reset-defaults-btn" class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100">
+                <i class="fas fa-undo" aria-hidden="true"></i>Reset to Defaults
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+            <h3 class="text-base font-semibold text-slate-900">Change Admin Passcode</h3>
+            <form id="change-pass-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-3xl">
+              <div>
+                <label for="cur-pass" class="block text-xs font-medium text-slate-600 mb-1">Current Passcode</label>
+                <input type="password" id="cur-pass" required class="admin-input" />
+              </div>
+              <div>
+                <label for="new-pass" class="block text-xs font-medium text-slate-600 mb-1">New Passcode (min 6 chars)</label>
+                <input type="password" id="new-pass" required minlength="6" class="admin-input" />
+              </div>
+              <div>
+                <label for="confirm-pass" class="block text-xs font-medium text-slate-600 mb-1">Confirm New Passcode</label>
+                <input type="password" id="confirm-pass" required minlength="6" class="admin-input" />
+              </div>
+              <div class="sm:col-span-3 flex items-center gap-3">
+                <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition-colors">
+                  Update Passcode
+                </button>
+                <span id="pass-feedback" class="text-xs font-medium"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Toast -->
+  <div id="admin-toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg border border-slate-700"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SESSION_KEY = 'nandhini_admin_authed_v1';
+      const FOCAL_OPTIONS = [
+        { value: 'center 15%', label: 'Top (15%)' },
+        { value: 'center 25%', label: 'Upper (25%)' },
+        { value: 'center 35%', label: 'Balanced (35%)' },
+        { value: 'center 50%', label: 'Center (50%)' },
+        { value: 'center 68%', label: 'Lower (68%)' }
+      ];
+
+      let siteData = null;
+      let submissions = [];
+      let isDirty = false;
+      let currentSection = 'overview';
+      let previewIndex = 0;
+      let previewMode = 'desktop';
+      let subFilter = 'all';
+      let confirmResetArmed = false;
+
+      // Toast
+      const toastEl = document.getElementById('admin-toast');
+      let toastTimer = null;
+      const showToast = (msg, variant = 'default') => {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden', 'bg-slate-900', 'bg-emerald-700', 'bg-red-700');
+        toastEl.classList.add(variant === 'error' ? 'bg-red-700' : variant === 'success' ? 'bg-emerald-700' : 'bg-slate-900');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+      };
+
+      const setDirty = (dirty) => {
+        isDirty = dirty;
+        const pill = document.getElementById('save-status-pill');
+        if (!pill) return;
+        if (dirty) {
+          pill.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800';
+          pill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Unsaved changes';
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-700';
+          pill.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>All changes saved';
+        }
+      };
+
+      // ================= AUTH GATE =================
+      const loginScreen = document.getElementById('login-screen');
+      const adminApp = document.getElementById('admin-app');
+      const loginForm = document.getElementById('login-form');
+      const loginInput = document.getElementById('login-passcode');
+      const loginError = document.getElementById('login-error');
+      const defaultHint = document.getElementById('default-pass-hint');
+
+      const togglePassVis = document.getElementById('toggle-pass-vis');
+      togglePassVis.addEventListener('click', () => {
+        const showing = loginInput.type === 'text';
+        loginInput.type = showing ? 'password' : 'text';
+        togglePassVis.setAttribute('aria-label', showing ? 'Show passcode' : 'Hide passcode');
+        togglePassVis.innerHTML = showing ? '<i class="fas fa-eye text-sm" aria-hidden="true"></i>' : '<i class="fas fa-eye-slash text-sm" aria-hidden="true"></i>';
+      });
+
+      const showApp = async () => {
+        loginScreen.classList.add('hidden');
+        adminApp.classList.remove('hidden');
+        await loadAllData();
+      };
+
+      const showLogin = async () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        adminApp.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+        loginInput.value = '';
+        loginError.classList.add('hidden');
+        const isDefault = await window.NandhiniStore.isUsingDefaultPasscode();
+        defaultHint.classList.toggle('hidden', !isDefault);
+      };
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ok = await window.NandhiniStore.verifyPasscode(loginInput.value);
+        if (ok) {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          loginError.classList.add('hidden');
+          await showApp();
+        } else {
+          loginError.textContent = 'Incorrect passcode. Please try again.';
+          loginError.classList.remove('hidden');
+          loginInput.focus();
+          loginInput.select();
+        }
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', showLogin);
+
+      // ================= SIDEBAR & NAVIGATION =================
+      const sidebar = document.getElementById('admin-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const sectionTitles = {
+        overview: 'Overview',
+        hero: 'Hero Slider',
+        mission: 'Mission & Stats',
+        events: 'Events & Drives',
+        gallery: 'Gallery',
+        submissions: 'Submissions Inbox',
+        settings: 'Settings & Publish'
+      };
+
+      const closeSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      };
+      const openSidebar = () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      };
+      document.getElementById('open-sidebar-btn').addEventListener('click', openSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      const switchSection = (name) => {
+        currentSection = name;
+        document.querySelectorAll('.admin-section').forEach((sec) => sec.classList.add('hidden'));
+        const activeSec = document.getElementById('section-' + name);
+        if (activeSec) activeSec.classList.remove('hidden');
+        document.querySelectorAll('.nav-item[data-section]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.section === name);
+        });
+        document.getElementById('page-title').textContent = sectionTitles[name] || 'Admin';
+        closeSidebar();
+      };
+
+      document.querySelectorAll('.nav-item[data-section]').forEach((btn) => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.section));
+      });
+      document.querySelectorAll('[data-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.goto));
+      });
+
+      // ================= SAVE & PUBLISH =================
+      const persistChanges = async () => {
+        try {
+          siteData = await window.NandhiniStore.saveSiteData(siteData);
+          setDirty(false);
+          updateBadgesAndOverview();
+          showToast('Saved! Live homepage updated.', 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not save changes.', 'error');
+        }
+      };
+
+      const downloadFile = (filename, content, mimeType) => {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      const exportPublishFile = async () => {
+        if (isDirty) await persistChanges();
+        const js = window.NandhiniStore.buildPublishScript(siteData);
+        downloadFile('site-published-data.js', js, 'application/javascript; charset=utf-8');
+        showToast('Downloaded site-published-data.js — replace it in your project to deploy.', 'success');
+      };
+
+      document.getElementById('top-save-btn').addEventListener('click', persistChanges);
+      document.getElementById('top-publish-btn').addEventListener('click', exportPublishFile);
+      document.getElementById('download-publish-btn').addEventListener('click', exportPublishFile);
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          if (!adminApp.classList.contains('hidden')) {
+            e.preventDefault();
+            persistChanges();
+          }
+        }
+      });
+
+      // ================= OVERVIEW =================
+      const updateBadgesAndOverview = () => {
+        const activeHero = siteData.heroSlides.filter((s) => s.enabled !== false).length;
+        const evtCount = siteData.events.length;
+        const galCount = siteData.gallery.length;
+        const newSubCount = submissions.filter((s) => s.status === 'new').length;
+
+        document.getElementById('nav-badge-hero').textContent = String(activeHero);
+        document.getElementById('nav-badge-events').textContent = String(evtCount);
+        document.getElementById('nav-badge-gallery').textContent = String(galCount);
+        document.getElementById('nav-badge-submissions').textContent = String(newSubCount || submissions.length);
+
+        document.getElementById('ov-hero-count').textContent = String(activeHero);
+        document.getElementById('ov-events-count').textContent = String(evtCount);
+        document.getElementById('ov-gallery-count').textContent = String(galCount);
+        document.getElementById('ov-submissions-count').textContent = String(submissions.length);
+
+        const strip = document.getElementById('ov-hero-strip');
+        strip.innerHTML = '';
+        siteData.heroSlides.slice(0, 8).forEach((slide, idx) => {
+          const item = document.createElement('div');
+          item.className = 'relative aspect-[4/3] rounded-lg overflow-hidden border border-slate-200 bg-slate-950';
+          const img = document.createElement('img');
+          img.src = slide.src;
+          img.alt = slide.alt || '';
+          img.className = 'h-full w-full ' + (slide.orientation === 'portrait' ? 'object-contain' : 'object-cover');
+          const badge = document.createElement('span');
+          badge.className = 'absolute top-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums';
+          badge.textContent = '#' + (idx + 1);
+          item.appendChild(img);
+          item.appendChild(badge);
+          if (slide.enabled === false) {
+            const hiddenTag = document.createElement('span');
+            hiddenTag.className = 'absolute bottom-1.5 right-1.5 rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white';
+            hiddenTag.textContent = 'Hidden';
+            item.appendChild(hiddenTag);
+          }
+          strip.appendChild(item);
+        });
+      };
+
+      // ================= HERO SLIDER MANAGER =================
+      const renderHeroPreview = () => {
+        const slides = siteData.heroSlides.filter((s) => s.enabled !== false);
+        const frame = document.getElementById('hero-preview-frame');
+        const img = document.getElementById('hero-preview-img');
+        const backdrop = document.getElementById('hero-preview-backdrop');
+        const dots = document.getElementById('hero-preview-dots');
+        const meta = document.getElementById('hero-preview-meta');
+
+        if (previewMode === 'mobile') {
+          frame.className = 'relative w-[220px] h-[380px] overflow-hidden rounded-2xl bg-black shadow-md border-4 border-slate-800 transition-all duration-200';
+        } else {
+          frame.className = 'relative w-full aspect-video max-h-[380px] overflow-hidden rounded-lg bg-black shadow-md transition-all duration-200';
+        }
+
+        if (slides.length === 0) {
+          img.src = '';
+          meta.textContent = 'No active slides enabled';
+          dots.innerHTML = '';
+          return;
+        }
+        if (previewIndex >= slides.length) previewIndex = 0;
+        if (previewIndex < 0) previewIndex = slides.length - 1;
+
+        const current = slides[previewIndex];
+        const isPortrait = current.orientation === 'portrait';
+        img.src = current.src;
+        img.alt = current.alt || '';
+        img.style.objectPosition = current.position || 'center 35%';
+
+        if (isPortrait && previewMode === 'desktop') {
+          backdrop.classList.remove('hidden');
+          img.className = 'relative z-[1] h-full w-full mx-auto object-contain select-none';
+        } else {
+          backdrop.classList.add('hidden');
+          img.className = 'relative z-[1] h-full w-full object-cover select-none';
+        }
+
+        meta.textContent = 'Slide ' + (previewIndex + 1) + ' of ' + slides.length + ' • ' + (isPortrait ? 'Portrait' : 'Landscape') + (current.category ? ' • ' + current.category : '');
+        dots.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-0.5 cursor-pointer';
+          btn.setAttribute('aria-label', 'Preview slide ' + (idx + 1));
+          const span = document.createElement('span');
+          span.className = 'dot-bar-mini' + (idx === previewIndex ? ' is-active' : '');
+          btn.appendChild(span);
+          btn.addEventListener('click', () => { previewIndex = idx; renderHeroPreview(); });
+          dots.appendChild(btn);
+        });
+      };
+
+      document.getElementById('preview-mode-desktop').addEventListener('click', () => {
+        previewMode = 'desktop';
+        document.getElementById('preview-mode-desktop').className = 'rounded-md bg-white px-3 py-1.5 text-slate-900 shadow-xs';
+        document.getElementById('preview-mode-mobile').className = 'rounded-md px-3 py-1.5 text-slate-600 hover:text-slate-900';
+        renderHeroPreview();
+      });
+      document.getElementById('preview-mode-mobile').addEventListener('click', () => {
+        previewMode = 'mobile';
+        document.getElementById('preview-mode-mobile').className = 'rounded-md bg-white px-3 py-1.5 text-slate-900 shadow-xs';
+        document.getElementById('preview-mode-desktop').className = 'rounded-md px-3 py-1.5 text-slate-600 hover:text-slate-900';
+        renderHeroPreview();
+      });
+      document.getElementById('hero-preview-prev').addEventListener('click', () => { previewIndex -= 1; renderHeroPreview(); });
+      document.getElementById('hero-preview-next').addEventListener('click', () => { previewIndex += 1; renderHeroPreview(); });
+
+      const autoplayInput = document.getElementById('hero-autoplay-ms');
+      const pauseHoverInput = document.getElementById('hero-pause-hover');
+      autoplayInput.addEventListener('input', () => {
+        siteData.heroSettings.autoplayMs = Math.max(1500, parseInt(autoplayInput.value, 10) || 3000);
+        setDirty(true);
+      });
+      pauseHoverInput.addEventListener('change', () => {
+        siteData.heroSettings.pauseOnHover = pauseHoverInput.checked;
+        setDirty(true);
+      });
+
+      const renderHeroSlidesList = () => {
+        const container = document.getElementById('hero-slides-list');
+        const summary = document.getElementById('hero-list-summary');
+        const activeCount = siteData.heroSlides.filter((s) => s.enabled !== false).length;
+        summary.textContent = siteData.heroSlides.length + ' total (' + activeCount + ' active)';
+        container.innerHTML = '';
+
+        siteData.heroSlides.forEach((slide, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-lg border border-slate-200 p-3.5 flex flex-col md:flex-row gap-4 items-start bg-white' + (slide.enabled === false ? ' opacity-65' : '');
+
+          // Thumbnail
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'relative w-full md:w-44 h-28 rounded-md overflow-hidden bg-slate-950 border border-slate-200 shrink-0 cursor-pointer';
+          thumbWrap.title = 'Click to preview slide';
+          const img = document.createElement('img');
+          img.src = slide.src;
+          img.alt = slide.alt || '';
+          img.className = 'h-full w-full ' + (slide.orientation === 'portrait' ? 'object-contain' : 'object-cover');
+          const numBadge = document.createElement('span');
+          numBadge.className = 'absolute top-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums';
+          numBadge.textContent = '#' + (idx + 1);
+          thumbWrap.appendChild(img);
+          thumbWrap.appendChild(numBadge);
+          thumbWrap.addEventListener('click', () => {
+            const activeList = siteData.heroSlides.filter((s) => s.enabled !== false);
+            const activeIdx = activeList.indexOf(slide);
+            if (activeIdx >= 0) {
+              previewIndex = activeIdx;
+              renderHeroPreview();
+            }
+          });
+
+          // Fields
+          const fields = document.createElement('div');
+          fields.className = 'flex-1 w-full space-y-2.5';
+
+          const topFields = document.createElement('div');
+          topFields.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+
+          const altInput = document.createElement('input');
+          altInput.type = 'text';
+          altInput.value = slide.alt || '';
+          altInput.placeholder = 'Photo description / alt text';
+          altInput.className = 'admin-input sm:col-span-2';
+          altInput.addEventListener('input', () => { slide.alt = altInput.value; setDirty(true); });
+
+          const catInput = document.createElement('input');
+          catInput.type = 'text';
+          catInput.value = slide.category || '';
+          catInput.placeholder = 'Category (e.g. Blood Camp)';
+          catInput.className = 'admin-input';
+          catInput.addEventListener('input', () => { slide.category = catInput.value; setDirty(true); renderHeroPreview(); });
+
+          topFields.appendChild(altInput);
+          topFields.appendChild(catInput);
+
+          const bottomControls = document.createElement('div');
+          bottomControls.className = 'flex flex-wrap items-center gap-2.5';
+
+          // Orientation select
+          const oriSelect = document.createElement('select');
+          oriSelect.className = 'admin-input !w-auto !py-1.5 text-xs';
+          oriSelect.innerHTML = '<option value="landscape">Landscape (Full Cover)</option><option value="portrait">Portrait (Studio Frame)</option>';
+          oriSelect.value = slide.orientation === 'portrait' ? 'portrait' : 'landscape';
+          oriSelect.addEventListener('change', () => {
+            slide.orientation = oriSelect.value;
+            setDirty(true);
+            renderHeroSlidesList();
+            renderHeroPreview();
+            updateBadgesAndOverview();
+          });
+
+          // Focal point select
+          const posSelect = document.createElement('select');
+          posSelect.className = 'admin-input !w-auto !py-1.5 text-xs';
+          FOCAL_OPTIONS.forEach((opt) => {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = 'Focus: ' + opt.label;
+            posSelect.appendChild(o);
+          });
+          if (!FOCAL_OPTIONS.some((o) => o.value === slide.position) && slide.position) {
+            const customO = document.createElement('option');
+            customO.value = slide.position;
+            customO.textContent = 'Focus: ' + slide.position;
+            posSelect.appendChild(customO);
+          }
+          posSelect.value = slide.position || 'center 35%';
+          posSelect.addEventListener('change', () => {
+            slide.position = posSelect.value;
+            setDirty(true);
+            renderHeroPreview();
+          });
+
+          // Visibility toggle
+          const visLabel = document.createElement('label');
+          visLabel.className = 'inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer px-2 py-1 rounded border border-slate-200 bg-slate-50';
+          const visCheck = document.createElement('input');
+          visCheck.type = 'checkbox';
+          visCheck.checked = slide.enabled !== false;
+          visCheck.className = 'h-3.5 w-3.5 rounded text-blue-600';
+          visCheck.addEventListener('change', () => {
+            slide.enabled = visCheck.checked;
+            setDirty(true);
+            renderHeroSlidesList();
+            renderHeroPreview();
+            updateBadgesAndOverview();
+          });
+          visLabel.appendChild(visCheck);
+          visLabel.appendChild(document.createTextNode(slide.enabled !== false ? 'Visible' : 'Hidden'));
+
+          // Action buttons (Up, Down, Delete)
+          const actions = document.createElement('div');
+          actions.className = 'ml-auto flex items-center gap-1.5';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.disabled = idx === 0;
+          upBtn.title = 'Move up';
+          upBtn.className = 'rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100 disabled:opacity-35';
+          upBtn.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i>';
+          upBtn.addEventListener('click', () => {
+            [siteData.heroSlides[idx - 1], siteData.heroSlides[idx]] = [siteData.heroSlides[idx], siteData.heroSlides[idx - 1]];
+            setDirty(true);
+            renderHeroSlidesList();
+            renderHeroPreview();
+            updateBadgesAndOverview();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.disabled = idx === siteData.heroSlides.length - 1;
+          downBtn.title = 'Move down';
+          downBtn.className = 'rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100 disabled:opacity-35';
+          downBtn.innerHTML = '<i class="fas fa-arrow-down" aria-hidden="true"></i>';
+          downBtn.addEventListener('click', () => {
+            [siteData.heroSlides[idx + 1], siteData.heroSlides[idx]] = [siteData.heroSlides[idx], siteData.heroSlides[idx + 1]];
+            setDirty(true);
+            renderHeroSlidesList();
+            renderHeroPreview();
+            updateBadgesAndOverview();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50';
+          delBtn.textContent = 'Delete';
+          let armed = false;
+          delBtn.addEventListener('click', () => {
+            if (siteData.heroSlides.length <= 1) {
+              showToast('Keep at least 1 slide in the hero slider.', 'error');
+              return;
+            }
+            if (!armed) {
+              armed = true;
+              delBtn.textContent = 'Confirm?';
+              delBtn.className = 'rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white';
+              setTimeout(() => {
+                armed = false;
+                if (delBtn.isConnected) {
+                  delBtn.textContent = 'Delete';
+                  delBtn.className = 'rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50';
+                }
+              }, 3000);
+              return;
+            }
+            siteData.heroSlides.splice(idx, 1);
+            setDirty(true);
+            renderHeroSlidesList();
+            renderHeroPreview();
+            updateBadgesAndOverview();
+          });
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+          actions.appendChild(delBtn);
+
+          bottomControls.appendChild(oriSelect);
+          bottomControls.appendChild(posSelect);
+          bottomControls.appendChild(visLabel);
+          bottomControls.appendChild(actions);
+
+          fields.appendChild(topFields);
+          fields.appendChild(bottomControls);
+          row.appendChild(thumbWrap);
+          row.appendChild(fields);
+          container.appendChild(row);
+        });
+      };
+
+      const handleHeroFiles = async (fileList) => {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+        let added = 0;
+        for (const f of files) {
+          try {
+            const res = await window.NandhiniStore.compressImageFile(f, 1920, 0.84);
+            siteData.heroSlides.push({
+              id: 'hero-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              src: res.src,
+              alt: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+              category: 'Community',
+              orientation: res.orientation,
+              position: 'center 35%',
+              enabled: true
+            });
+            added++;
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+        if (added > 0) {
+          setDirty(true);
+          previewIndex = siteData.heroSlides.filter((s) => s.enabled !== false).length - 1;
+          renderHeroSlidesList();
+          renderHeroPreview();
+          updateBadgesAndOverview();
+          showToast('Added ' + added + ' hero photo' + (added > 1 ? 's' : '') + '. Click Save Changes to publish.');
+        }
+      };
+
+      const heroDrop = document.getElementById('hero-dropzone');
+      const heroFileInput = document.getElementById('hero-file-input');
+      heroDrop.addEventListener('click', () => heroFileInput.click());
+      heroFileInput.addEventListener('change', () => { handleHeroFiles(heroFileInput.files); heroFileInput.value = ''; });
+      heroDrop.addEventListener('dragover', (e) => { e.preventDefault(); heroDrop.classList.add('is-dragover'); });
+      heroDrop.addEventListener('dragleave', () => heroDrop.classList.remove('is-dragover'));
+      heroDrop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        heroDrop.classList.remove('is-dragover');
+        handleHeroFiles(e.dataTransfer.files);
+      });
+
+      document.getElementById('hero-url-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const urlVal = document.getElementById('hero-url-input').value.trim();
+        const oriVal = document.getElementById('hero-url-orientation').value;
+        if (!urlVal) return;
+        siteData.heroSlides.push({
+          id: 'hero-' + Date.now(),
+          src: urlVal,
+          alt: 'Nandhini Foundation showcase slide',
+          category: 'Community',
+          orientation: oriVal,
+          position: 'center 35%',
+          enabled: true
+        });
+        document.getElementById('hero-url-input').value = '';
+        setDirty(true);
+        renderHeroSlidesList();
+        renderHeroPreview();
+        updateBadgesAndOverview();
+        showToast('Slide added. Click Save Changes to apply.');
+      });
+
+      // ================= MISSION, STATS & ABOUT =================
+      const renderMissionStatsAbout = () => {
+        const m = siteData.mission;
+        document.getElementById('m-prefix').value = m.headingPrefix || '';
+        document.getElementById('m-highlight').value = m.headingHighlight || '';
+        document.getElementById('m-suffix').value = m.headingSuffix || '';
+        document.getElementById('m-subtitle').value = m.subtitle || '';
+        document.getElementById('m-primary-text').value = m.primaryCtaText || '';
+        document.getElementById('m-secondary-text').value = m.secondaryCtaText || '';
+
+        const statsGrid = document.getElementById('stats-editor-grid');
+        statsGrid.innerHTML = '';
+        siteData.stats.forEach((st) => {
+          const box = document.createElement('div');
+          box.className = 'rounded-lg border border-slate-200 p-3.5 bg-slate-50/50 grid grid-cols-2 gap-3';
+          const numWrap = document.createElement('div');
+          numWrap.innerHTML = '<label class="block text-xs font-medium text-slate-600 mb-1">Number</label>';
+          const numIn = document.createElement('input');
+          numIn.type = 'number';
+          numIn.min = '0';
+          numIn.value = String(st.target || 0);
+          numIn.className = 'admin-input tabular-nums';
+          numIn.addEventListener('input', () => { st.target = Math.max(0, parseInt(numIn.value, 10) || 0); setDirty(true); });
+          numWrap.appendChild(numIn);
+
+          const lblWrap = document.createElement('div');
+          lblWrap.innerHTML = '<label class="block text-xs font-medium text-slate-600 mb-1">Label</label>';
+          const lblIn = document.createElement('input');
+          lblIn.type = 'text';
+          lblIn.value = st.label || '';
+          lblIn.className = 'admin-input';
+          lblIn.addEventListener('input', () => { st.label = lblIn.value; setDirty(true); });
+          lblWrap.appendChild(lblIn);
+
+          box.appendChild(numWrap);
+          box.appendChild(lblWrap);
+          statsGrid.appendChild(box);
+        });
+
+        const a = siteData.about;
+        document.getElementById('about-preview-img').src = a.image || './assets/hero/hero-01.jpg';
+        document.getElementById('about-heading-input').value = a.heading || '';
+        document.getElementById('about-p1-input').value = a.paragraph1 || '';
+        document.getElementById('about-p2-input').value = a.paragraph2 || '';
+      };
+
+      const bindField = (id, setter) => {
+        document.getElementById(id).addEventListener('input', (e) => { setter(e.target.value); setDirty(true); });
+      };
+      bindField('m-prefix', (v) => { siteData.mission.headingPrefix = v; });
+      bindField('m-highlight', (v) => { siteData.mission.headingHighlight = v; });
+      bindField('m-suffix', (v) => { siteData.mission.headingSuffix = v; });
+      bindField('m-subtitle', (v) => { siteData.mission.subtitle = v; });
+      bindField('m-primary-text', (v) => { siteData.mission.primaryCtaText = v; });
+      bindField('m-secondary-text', (v) => { siteData.mission.secondaryCtaText = v; });
+      bindField('about-heading-input', (v) => { siteData.about.heading = v; });
+      bindField('about-p1-input', (v) => { siteData.about.paragraph1 = v; });
+      bindField('about-p2-input', (v) => { siteData.about.paragraph2 = v; });
+
+      document.getElementById('about-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const res = await window.NandhiniStore.compressImageFile(file, 1400, 0.84);
+          siteData.about.image = res.src;
+          document.getElementById('about-preview-img').src = res.src;
+          setDirty(true);
+          showToast('About photo updated.');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+        e.target.value = '';
+      });
+
+      // ================= EVENTS MANAGER =================
+      const renderEventsList = () => {
+        const list = document.getElementById('events-editor-list');
+        document.getElementById('events-list-summary').textContent = siteData.events.length + ' events';
+        list.innerHTML = '';
+
+        siteData.events.forEach((evt, idx) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border border-slate-200 p-3.5 flex flex-col sm:flex-row gap-4 items-start bg-white';
+
+          const img = document.createElement('img');
+          img.src = evt.image || './assets/hero/hero-02.jpg';
+          img.alt = evt.title || '';
+          img.className = 'w-full sm:w-36 h-24 rounded-md object-cover border border-slate-200 shrink-0';
+
+          const body = document.createElement('div');
+          body.className = 'flex-1 w-full space-y-2';
+
+          const titleIn = document.createElement('input');
+          titleIn.type = 'text';
+          titleIn.value = evt.title || '';
+          titleIn.placeholder = 'Event title';
+          titleIn.className = 'admin-input font-medium';
+          titleIn.addEventListener('input', () => { evt.title = titleIn.value; setDirty(true); });
+
+          const schedIn = document.createElement('input');
+          schedIn.type = 'text';
+          schedIn.value = evt.schedule || '';
+          schedIn.placeholder = 'Schedule & venue';
+          schedIn.className = 'admin-input text-xs';
+          schedIn.addEventListener('input', () => { evt.schedule = schedIn.value; setDirty(true); });
+
+          const rowActions = document.createElement('div');
+          rowActions.className = 'flex items-center justify-end gap-1.5 pt-1';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50';
+          delBtn.textContent = 'Remove';
+          delBtn.addEventListener('click', () => {
+            siteData.events.splice(idx, 1);
+            setDirty(true);
+            renderEventsList();
+            updateBadgesAndOverview();
+          });
+          rowActions.appendChild(delBtn);
+
+          body.appendChild(titleIn);
+          body.appendChild(schedIn);
+          body.appendChild(rowActions);
+          card.appendChild(img);
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+      };
+
+      document.getElementById('add-event-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-evt-title').value.trim();
+        const schedule = document.getElementById('new-evt-schedule').value.trim();
+        const urlVal = document.getElementById('new-evt-image-url').value.trim();
+        const fileEl = document.getElementById('new-evt-file');
+        let image = urlVal || './assets/hero/hero-02.jpg';
+
+        if (fileEl.files && fileEl.files[0]) {
+          try {
+            const res = await window.NandhiniStore.compressImageFile(fileEl.files[0], 1400, 0.84);
+            image = res.src;
+          } catch (err) {
+            showToast(err.message, 'error');
+            return;
+          }
+        }
+        siteData.events.unshift({
+          id: 'evt-' + Date.now(),
+          title,
+          schedule,
+          image,
+          alt: title
+        });
+        e.target.reset();
+        setDirty(true);
+        renderEventsList();
+        updateBadgesAndOverview();
+        showToast('Event added. Click Save Changes to publish.');
+      });
+
+      // ================= GALLERY MANAGER =================
+      const renderGalleryEditor = () => {
+        const grid = document.getElementById('gallery-editor-grid');
+        document.getElementById('gallery-list-summary').textContent = siteData.gallery.length + ' photos';
+        grid.innerHTML = '';
+
+        siteData.gallery.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border border-slate-200 overflow-hidden bg-white flex flex-col';
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.alt || '';
+          img.className = 'h-40 w-full object-cover object-top bg-slate-100';
+
+          const body = document.createElement('div');
+          body.className = 'p-3 space-y-2 flex-1 flex flex-col justify-between';
+
+          const capIn = document.createElement('input');
+          capIn.type = 'text';
+          capIn.value = item.caption || '';
+          capIn.placeholder = 'Photo caption';
+          capIn.className = 'admin-input !py-1.5 text-xs';
+          capIn.addEventListener('input', () => { item.caption = capIn.value; item.alt = capIn.value || item.alt; setDirty(true); });
+
+          const footer = document.createElement('div');
+          footer.className = 'flex items-center justify-between pt-1';
+
+          const orderSpan = document.createElement('span');
+          orderSpan.className = 'text-xs text-slate-400 tabular-nums';
+          orderSpan.textContent = '#' + (idx + 1);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'rounded border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50';
+          delBtn.textContent = 'Remove';
+          delBtn.addEventListener('click', () => {
+            siteData.gallery.splice(idx, 1);
+            setDirty(true);
+            renderGalleryEditor();
+            updateBadgesAndOverview();
+          });
+
+          footer.appendChild(orderSpan);
+          footer.appendChild(delBtn);
+          body.appendChild(capIn);
+          body.appendChild(footer);
+          card.appendChild(img);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      };
+
+      const handleGalleryFiles = async (fileList) => {
+        const files = Array.from(fileList || []);
+        let added = 0;
+        for (const f of files) {
+          try {
+            const res = await window.NandhiniStore.compressImageFile(f, 1400, 0.84);
+            const cleanName = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+            siteData.gallery.push({
+              id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+              src: res.src,
+              alt: cleanName,
+              caption: cleanName
+            });
+            added++;
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+        if (added > 0) {
+          setDirty(true);
+          renderGalleryEditor();
+          updateBadgesAndOverview();
+          showToast('Added ' + added + ' gallery photo' + (added > 1 ? 's' : '') + '.');
+        }
+      };
+
+      const galDrop = document.getElementById('gallery-dropzone');
+      const galFileIn = document.getElementById('gallery-file-input');
+      galDrop.addEventListener('click', () => galFileIn.click());
+      galFileIn.addEventListener('change', () => { handleGalleryFiles(galFileIn.files); galFileIn.value = ''; });
+      galDrop.addEventListener('dragover', (e) => { e.preventDefault(); galDrop.classList.add('is-dragover'); });
+      galDrop.addEventListener('dragleave', () => galDrop.classList.remove('is-dragover'));
+      galDrop.addEventListener('drop', (e) => { e.preventDefault(); galDrop.classList.remove('is-dragover'); handleGalleryFiles(e.dataTransfer.files); });
+
+      document.getElementById('gallery-url-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('gallery-url-input').value.trim();
+        const cap = document.getElementById('gallery-caption-input').value.trim();
+        if (!url) return;
+        siteData.gallery.push({ id: 'gal-' + Date.now(), src: url, alt: cap || 'Nandhini Foundation photo', caption: cap || 'Community Moment' });
+        e.target.reset();
+        setDirty(true);
+        renderGalleryEditor();
+        updateBadgesAndOverview();
+      });
+
+      // ================= SUBMISSIONS INBOX =================
+      const renderSubmissions = () => {
+        const tbody = document.getElementById('submissions-tbody');
+        const empty = document.getElementById('submissions-empty');
+        const filtered = subFilter === 'all' ? submissions : submissions.filter((s) => s.type === subFilter);
+        tbody.innerHTML = '';
+        empty.classList.toggle('hidden', filtered.length > 0);
+
+        const typeBadges = {
+          volunteer: 'bg-blue-50 text-blue-700 border-blue-200',
+          donation: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          newsletter: 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        filtered.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/70';
+
+          const tdType = document.createElement('td');
+          tdType.className = 'py-3 pr-4 whitespace-nowrap align-top';
+          const badge = document.createElement('span');
+          badge.className = 'inline-block rounded-md border px-2 py-0.5 text-xs font-semibold capitalize ' + (typeBadges[item.type] || typeBadges.newsletter);
+          badge.textContent = item.type || 'entry';
+          tdType.appendChild(badge);
+
+          const tdDetails = document.createElement('td');
+          tdDetails.className = 'py-3 pr-4 align-top';
+          const lines = [];
+          if (item.name) lines.push(item.name);
+          if (item.amount) lines.push(item.amount + ' (' + (item.frequency || 'One-time') + ')');
+          if (item.email) lines.push(item.email);
+          if (item.phone) lines.push(item.phone);
+          if (item.interest) lines.push('Interest: ' + item.interest);
+          if (item.dedication) lines.push('Dedication: ' + item.dedication);
+          const primary = document.createElement('div');
+          primary.className = 'font-medium text-slate-900';
+          primary.textContent = lines.slice(0, 2).join(' • ') || '—';
+          tdDetails.appendChild(primary);
+          if (lines.length > 2 || item.message) {
+            const secondary = document.createElement('div');
+            secondary.className = 'text-xs text-slate-500 mt-0.5';
+            secondary.textContent = [...lines.slice(2), item.message].filter(Boolean).join(' — ');
+            tdDetails.appendChild(secondary);
+          }
+
+          const tdDate = document.createElement('td');
+          tdDate.className = 'py-3 pr-4 whitespace-nowrap text-xs text-slate-500 tabular-nums align-top';
+          tdDate.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+
+          const tdStatus = document.createElement('td');
+          tdStatus.className = 'py-3 pr-4 whitespace-nowrap align-top';
+          const stBtn = document.createElement('button');
+          stBtn.type = 'button';
+          const isNew = item.status === 'new';
+          stBtn.className = isNew
+            ? 'rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-800 hover:bg-amber-100'
+            : 'rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100';
+          stBtn.textContent = isNew ? 'New' : 'Reviewed';
+          stBtn.addEventListener('click', async () => {
+            submissions = await window.NandhiniStore.updateSubmissionStatus(item.id, isNew ? 'reviewed' : 'new');
+            renderSubmissions();
+            updateBadgesAndOverview();
+          });
+          tdStatus.appendChild(stBtn);
+
+          const tdAct = document.createElement('td');
+          tdAct.className = 'py-3 text-right whitespace-nowrap align-top';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs font-medium text-red-600 hover:underline';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', async () => {
+            submissions = await window.NandhiniStore.deleteSubmission(item.id);
+            renderSubmissions();
+            updateBadgesAndOverview();
+          });
+          tdAct.appendChild(delBtn);
+
+          tr.appendChild(tdType);
+          tr.appendChild(tdDetails);
+          tr.appendChild(tdDate);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        });
+      };
+
+      document.querySelectorAll('.sub-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          subFilter = btn.dataset.filter;
+          document.querySelectorAll('.sub-filter-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'sub-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white'
+              : 'sub-filter-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200';
+          });
+          renderSubmissions();
+        });
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (submissions.length === 0) {
+          showToast('No submissions to export yet.');
+          return;
+        }
+        const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+        const rows = [['Date', 'Type', 'Status', 'Name', 'Email', 'Phone', 'Interest', 'Amount', 'Frequency', 'Dedication', 'Message']];
+        submissions.forEach((s) => {
+          rows.push([s.createdAt, s.type, s.status, s.name, s.email, s.phone, s.interest, s.amount, s.frequency, s.dedication, s.message]);
+        });
+        const csv = rows.map((r) => r.map(esc).join(',')).join('\n');
+        downloadFile('nandhini-submissions.csv', csv, 'text/csv; charset=utf-8');
+      });
+
+      // ================= SETTINGS & SECURITY =================
+      const renderSettings = () => {
+        document.getElementById('set-address').value = siteData.contact.address || '';
+        document.getElementById('set-phone').value = siteData.contact.phone || '';
+        document.getElementById('set-email').value = siteData.contact.email || '';
+      };
+      bindField('set-address', (v) => { siteData.contact.address = v; });
+      bindField('set-phone', (v) => { siteData.contact.phone = v; });
+      bindField('set-email', (v) => { siteData.contact.email = v; });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        downloadFile('nandhini-backup.json', JSON.stringify(siteData, null, 2), 'application/json');
+        showToast('Backup JSON exported.', 'success');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            siteData = await window.NandhiniStore.saveSiteData(parsed);
+            renderAll();
+            setDirty(false);
+            showToast('Backup imported and applied to site.', 'success');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      const resetBtn = document.getElementById('reset-defaults-btn');
+      resetBtn.addEventListener('click', async () => {
+        if (!confirmResetArmed) {
+          confirmResetArmed = true;
+          resetBtn.textContent = 'Click again to confirm reset';
+          setTimeout(() => {
+            confirmResetArmed = false;
+            resetBtn.innerHTML = '<i class="fas fa-undo" aria-hidden="true"></i>Reset to Defaults';
+          }, 3500);
+          return;
+        }
+        confirmResetArmed = false;
+        resetBtn.innerHTML = '<i class="fas fa-undo" aria-hidden="true"></i>Reset to Defaults';
+        siteData = await window.NandhiniStore.resetSiteData();
+        renderAll();
+        setDirty(false);
+        showToast('Restored default site content and 7 original photos.', 'success');
+      });
+
+      document.getElementById('change-pass-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cur = document.getElementById('cur-pass').value;
+        const next = document.getElementById('new-pass').value;
+        const conf = document.getElementById('confirm-pass').value;
+        const fb = document.getElementById('pass-feedback');
+        if (next !== conf) {
+          fb.className = 'text-xs font-medium text-red-600';
+          fb.textContent = 'New passcodes do not match.';
+          return;
+        }
+        try {
+          await window.NandhiniStore.changePasscode(cur, next);
+          e.target.reset();
+          fb.className = 'text-xs font-medium text-emerald-700';
+          fb.textContent = 'Passcode updated successfully.';
+          showToast('Admin passcode updated.', 'success');
+        } catch (err) {
+          fb.className = 'text-xs font-medium text-red-600';
+          fb.textContent = err.message;
+        }
+      });
+
+      // ================= RENDER ALL & BOOT =================
+      const renderAll = () => {
+        autoplayInput.value = String(siteData.heroSettings.autoplayMs || 3000);
+        pauseHoverInput.checked = siteData.heroSettings.pauseOnHover !== false;
+        updateBadgesAndOverview();
+        renderHeroPreview();
+        renderHeroSlidesList();
+        renderMissionStatsAbout();
+        renderEventsList();
+        renderGalleryEditor();
+        renderSubmissions();
+        renderSettings();
+      };
+
+      const loadAllData = async () => {
+        siteData = await window.NandhiniStore.loadSiteData();
+        submissions = await window.NandhiniStore.loadSubmissions();
+        renderAll();
+        setDirty(false);
+      };
+
+      window.NandhiniStore.onSync(async (msg) => {
+        if (msg && msg.type === 'submissions_updated' && !adminApp.classList.contains('hidden')) {
+          submissions = await window.NandhiniStore.loadSubmissions();
+          renderSubmissions();
+          updateBadgesAndOverview();
+        }
+      });
+
+      // Boot login vs session
+      (async () => {
+        if (sessionStorage.getItem(SESSION_KEY) === '1') {
+          await showApp();
+        } else {
+          await showLogin();
+        }
+      })();
+    });
+  </script>
+</body>
+</html>

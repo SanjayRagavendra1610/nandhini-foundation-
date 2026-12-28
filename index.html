@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nandhini foundation • Blood Donation, Free Food & Medical Help</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./script.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer crossorigin="anonymous"></script>
+  <script src="./site-published-data.js"></script>
+  <script src="./site-data.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #14b8a6;
+      --dark: #1e293b;
+      --light: #f1f5f9;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { background-color: #ffffff; color: var(--dark); overflow-x: hidden; }
+
+    .navbar { transition: background-color 0.35s ease, box-shadow 0.35s ease, padding 0.35s ease; }
+    .navbar .brand-title { color: #ffffff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35); }
+    .navbar .brand-accent { color: #5eead4; }
+    .navbar .nav-link { color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
+    .navbar .nav-link:hover { color: #ffffff; }
+    .navbar .mobile-menu-btn { color: #ffffff; }
+
+    .navbar.scrolled {
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.1);
+    }
+    .navbar.scrolled .brand-title { color: #2563eb; text-shadow: none; }
+    .navbar.scrolled .brand-accent { color: #14b8a6; }
+    .navbar.scrolled .nav-link { color: #374151; text-shadow: none; }
+    .navbar.scrolled .nav-link:hover { color: #2563eb; }
+    .navbar.scrolled .mobile-menu-btn { color: #374151; }
+
+    .card { transition: all 0.3s ease; transform: translateY(20px); opacity: 0; }
+    .card.animate { transform: translateY(0); opacity: 1; }
+
+    .counter-box { transition: all 0.5s ease; }
+    .counter { font-feature-settings: 'tnum'; font-variant-numeric: tabular-nums; }
+
+    .gallery-item { cursor: pointer; transition: all 0.3s ease; overflow: hidden; }
+    .gallery-item img { transition: all 0.5s ease; }
+    .gallery-item:hover img { transform: scale(1.05); }
+
+    .donate-btn { position: relative; overflow: hidden; z-index: 1; }
+    .donate-btn::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, var(--primary), var(--secondary)); z-index: -1; opacity: 0; transition: all 0.3s ease; }
+    .donate-btn:hover::before { opacity: 1; }
+
+    .form-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .footer-link:hover { color: var(--secondary); }
+  </style>
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="navbar fixed w-full z-50 py-3.5">
+    <div class="container mx-auto px-4 sm:px-6 flex justify-between items-center">
+      <a href="#home" class="flex items-center">
+        <img src="./assets/nandhini-foundation-logo.jpeg" alt="Nandhini Trust logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 object-contain flex-shrink-0 mr-3 shadow-md">
+        <span class="brand-title text-xl sm:text-2xl font-bold transition-colors">Nandhini <span class="brand-accent transition-colors">foundation</span></span>
+      </a>
+
+      <nav class="hidden md:block" aria-label="Primary navigation">
+        <ul class="flex items-center space-x-8">
+          <li><a href="#home" class="nav-link font-medium transition-colors">Home</a></li>
+          <li><a href="#about" class="nav-link font-medium transition-colors">About</a></li>
+          <li><a href="#events" class="nav-link font-medium transition-colors">Events</a></li>
+          <li><a href="#gallery" class="nav-link font-medium transition-colors">Gallery</a></li>
+          <li><a href="#join" class="nav-link font-medium transition-colors">Join</a></li>
+          <li><a href="#donate" class="nav-cta font-medium text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors shadow-sm">Donate</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn md:hidden p-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+        <i class="fas fa-bars text-2xl" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Panel -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-md border-t border-gray-200/80 shadow-lg mt-3">
+      <ul class="container mx-auto px-6 py-4 flex flex-col space-y-3">
+        <li><a href="#home" class="mobile-nav-link block py-1.5 font-medium text-gray-800 hover:text-blue-600">Home</a></li>
+        <li><a href="#about" class="mobile-nav-link block py-1.5 font-medium text-gray-800 hover:text-blue-600">About</a></li>
+        <li><a href="#events" class="mobile-nav-link block py-1.5 font-medium text-gray-800 hover:text-blue-600">Events</a></li>
+        <li><a href="#gallery" class="mobile-nav-link block py-1.5 font-medium text-gray-800 hover:text-blue-600">Gallery</a></li>
+        <li><a href="#join" class="mobile-nav-link block py-1.5 font-medium text-gray-800 hover:text-blue-600">Join</a></li>
+        <li class="pt-1"><a href="#donate" class="mobile-nav-link inline-block w-full text-center font-medium text-white bg-blue-600 hover:bg-blue-700 px-4 py-2.5 rounded-lg">Donate</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Section (Fourza Media-style Fullscreen Photography Slider) -->
+  <section
+    id="home"
+    class="hero-slider relative h-[74vh] w-full cursor-grab overflow-hidden bg-black select-none active:cursor-grabbing sm:h-[85vh] md:h-[92vh] lg:h-screen"
+    aria-roledescription="carousel"
+    aria-label="Nandhini Foundation Fullscreen Photography Showcase"
+  >
+    <div id="hero-slides-track" class="relative h-full w-full overflow-hidden bg-black">
+      <!-- Initial Slide 1 rendered statically for zero-CLS instant paint; hydrated with all active slides from site-data.js / Admin Panel -->
+      <div class="hero-slide absolute inset-0 h-full w-full overflow-hidden bg-black gpu-layer" data-slide-index="0" aria-hidden="false" style="opacity: 1; visibility: visible; z-index: 2;">
+        <img
+          src="./assets/hero/hero-01.jpg"
+          alt="Nandhini Medical Centre community team gathered for Independence Day celebration"
+          width="1280"
+          height="960"
+          draggable="false"
+          fetchpriority="high"
+          loading="eager"
+          decoding="async"
+          style="object-position: center 30%;"
+          class="hero-slide-img relative z-[1] h-full w-full will-change-transform select-none object-cover"
+        />
+      </div>
+    </div>
+
+    <!-- Subtle Top & Bottom Vignette Overlay -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/45 via-transparent to-black/55"></div>
+
+    <!-- Bottom Controls Bar: Pill Dot Indicators (Left) + Prev/Next Buttons (Right) -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-6 z-20 mx-auto flex max-w-7xl items-center justify-between px-5 sm:bottom-8 sm:px-8 lg:px-10">
+      <div id="hero-dots-container" class="hero-dots pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 backdrop-blur-sm" role="tablist" aria-label="Hero slide navigation">
+        <button type="button" class="hero-dot is-active group flex h-6 w-6 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400" data-slide-to="0" aria-label="Go to hero slide 1" aria-current="true">
+          <span class="hero-dot-bar"></span>
+        </button>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button type="button" id="hero-prev" aria-label="Previous photo" class="hero-nav-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/65 text-white backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <button type="button" id="hero-next" aria-label="Next photo" class="hero-nav-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/65 text-white backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Intro & Stats Section -->
+  <section class="py-16 md:py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto text-center mb-14">
+        <h1 id="mission-heading" class="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-800 tracking-tight mb-5" style="text-wrap: balance;">
+          Together for <span class="text-blue-600">Health</span> &amp; Hope
+        </h1>
+        <p id="mission-subtitle" class="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto mb-8">
+          Community-powered medical help: blood donations, free food, emergency aid, and healthcare access for all.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a id="mission-primary-cta" href="#donate" class="px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl">
+            Become a Donor
+          </a>
+          <a id="mission-secondary-cta" href="#events" class="px-8 py-3 bg-white text-blue-600 border border-blue-600 font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-lg hover:shadow-xl">
+            Upcoming Drives
+          </a>
+        </div>
+      </div>
+
+      <div id="stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div class="counter-box p-6 text-center">
+          <div class="text-4xl md:text-5xl font-bold text-blue-600 mb-2 counter" data-target="52000">0</div>
+          <p class="text-gray-600">Meals Served</p>
+        </div>
+        <div class="counter-box p-6 text-center">
+          <div class="text-4xl md:text-5xl font-bold text-blue-600 mb-2 counter" data-target="8700">0</div>
+          <p class="text-gray-600">Blood Units Collected</p>
+        </div>
+        <div class="counter-box p-6 text-center">
+          <div class="text-4xl md:text-5xl font-bold text-blue-600 mb-2 counter" data-target="240">0</div>
+          <p class="text-gray-600">Medical Camps</p>
+        </div>
+        <div class="counter-box p-6 text-center">
+          <div class="text-4xl md:text-5xl font-bold text-blue-600 mb-2 counter" data-target="15">0</div>
+          <p class="text-gray-600">Years of Service</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section id="about" class="py-20">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row items-center">
+        <div class="md:w-1/2 mb-10 md:mb-0 md:pr-10">
+          <img id="about-image" src="./assets/hero/hero-01.jpg" alt="Nandhini Medical Centre team and community members gathered together" class="rounded-lg shadow-xl w-full object-cover aspect-[4/3]" loading="lazy" decoding="async">
+        </div>
+        <div class="md:w-1/2">
+          <h2 id="about-heading" class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">About Nandhini foundation</h2>
+          <p id="about-p1" class="text-gray-600 mb-4">We are a community-first NGO delivering life-saving support through blood donation drives, free medical camps, and community kitchens. Our mission is simple: ensure dignity, nutrition, and healthcare access for everyone.</p>
+          <p id="about-p2" class="text-gray-600 mb-6">With thousands of volunteers and partners, we organize events that bring doctors, donors, and neighbors together—because health is a human right.</p>
+          <div class="flex flex-wrap gap-6">
+            <div class="flex items-start">
+              <div class="text-blue-600 mr-3 mt-1"><i class="fas fa-circle-check text-xl"></i></div>
+              <div>
+                <h3 class="font-medium text-gray-800">Transparent Impact</h3>
+                <p class="text-gray-600 text-sm">Track donations, events, and beneficiaries</p>
+              </div>
+            </div>
+            <div class="flex items-start">
+              <div class="text-blue-600 mr-3 mt-1"><i class="fas fa-circle-check text-xl"></i></div>
+              <div>
+                <h3 class="font-medium text-gray-800">Volunteer-Led</h3>
+                <p class="text-gray-600 text-sm">Local champions driving local change</p>
+              </div>
+            </div>
+            <div class="flex items-start">
+              <div class="text-blue-600 mr-3 mt-1"><i class="fas fa-circle-check text-xl"></i></div>
+              <div>
+                <h3 class="font-medium text-gray-800">Medical Partners</h3>
+                <p class="text-gray-600 text-sm">Hospitals and labs ensuring safety</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Events Slider -->
+  <section id="events" class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Upcoming Drives & Camps</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">Join our next blood donation drives, free health check-ups, and food distribution events.</p>
+      </div>
+      <div class="swiper event-swiper">
+        <div id="events-wrapper" class="swiper-wrapper">
+          <div class="swiper-slide">
+            <div class="rounded-xl overflow-hidden shadow-lg bg-white">
+              <img src="./assets/hero/hero-02.jpg" alt="Donors and medical volunteers at Nandhini Foundation blood donation drive" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+              <div class="p-6">
+                <h3 class="text-xl font-bold text-gray-800">Voluntary Blood Donation Camp</h3>
+                <p class="text-gray-600 mt-2">Saturday, Nandhini Medical Centre • 9:00 AM – 4:00 PM</p>
+              </div>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="rounded-xl overflow-hidden shadow-lg bg-white">
+              <img src="./assets/hero/hero-03.jpg" alt="Blood bank donation camp beds and volunteers" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+              <div class="p-6">
+                <h3 class="text-xl font-bold text-gray-800">Blood Bank Outreach Drive</h3>
+                <p class="text-gray-600 mt-2">Sunday, Community Hall • 10:00 AM – 3:00 PM</p>
+              </div>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div class="rounded-xl overflow-hidden shadow-lg bg-white">
+              <img src="./assets/hero/hero-04.jpg" alt="Volunteers handing meals and clothes to elders in the community" class="w-full h-64 object-cover object-top" loading="lazy" decoding="async">
+              <div class="p-6">
+                <h3 class="text-xl font-bold text-gray-800">Food &amp; Essential Aid Distribution</h3>
+                <p class="text-gray-600 mt-2">Weekly, Neighborhood Outreach • 12:00 PM – 2:30 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Programs Section -->
+  <section class="py-20">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Our Programs</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">Focused initiatives designed for immediate relief and long-term health outcomes.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="card bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition-shadow tilt-card" data-tilt data-tilt-max="8" data-tilt-speed="400">
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-red-600 mb-6 text-2xl">
+            <i class="fas fa-tint"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">Blood Donation</h3>
+          <p class="text-gray-600 mb-4">Safe, certified drives collecting blood to support hospitals and emergency needs.</p>
+          <a href="#events" class="text-blue-600 font-medium inline-flex items-center">Find a Drive<i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+
+        <div class="card bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition-shadow tilt-card" data-tilt data-tilt-max="8" data-tilt-speed="400">
+          <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 mb-6 text-2xl">
+            <i class="fas fa-stethoscope"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">Free Medical Camps</h3>
+          <p class="text-gray-600 mb-4">Check-ups, diagnostics, and medicine distribution for underserved neighborhoods.</p>
+          <a href="#events" class="text-blue-600 font-medium inline-flex items-center">See Schedule<i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+
+        <div class="card bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition-shadow tilt-card" data-tilt data-tilt-max="8" data-tilt-speed="400">
+          <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 mb-6 text-2xl">
+            <i class="fas fa-bowl-food"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">Community Kitchens</h3>
+          <p class="text-gray-600 mb-4">Nutritious hot meals, daily. No questions asked. Dignity and care for all.</p>
+          <a href="#donate" class="text-blue-600 font-medium inline-flex items-center">Support Meals<i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="gallery" class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">In Action</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">Real moments from our drives, clinics, and kitchens making a difference.</p>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-01.jpg" alt="Nandhini Medical Centre community celebration" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        </div>
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-02.jpg" alt="Blood donation camp with volunteers and medical staff" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        </div>
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-03.jpg" alt="Blood bank camp donors reclining safely" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        </div>
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-04.jpg" alt="Community food and clothing distribution collage" class="w-full h-64 object-cover object-top" loading="lazy" decoding="async">
+        </div>
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-05.jpg" alt="Flag hoisting ceremony at Nandhini Medical Centre" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        </div>
+        <div class="gallery-item rounded-lg overflow-hidden shadow-md hover:shadow-lg">
+          <img src="./assets/hero/hero-07.jpg" alt="Evening bhajan and spiritual gathering" class="w-full h-64 object-cover" loading="lazy" decoding="async">
+        </div>
+      </div>
+
+      <div class="text-center mt-12">
+        <a href="#events" class="inline-block px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-lg">View Upcoming Events</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join Us Section -->
+  <section id="join" class="py-20 bg-blue-600 text-white">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6">Join Our Movement</h2>
+        <p class="text-lg mb-8 opacity-90">Donate blood, volunteer at events, cook meals, or offer medical expertise—there's a role for everyone.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+          <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4 mx-auto">
+              <i class="fas fa-hand-holding-medical text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Donate Blood</h3>
+            <p class="text-sm opacity-80">Register once, get notified for compatible requests.</p>
+          </div>
+          <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4 mx-auto">
+              <i class="fas fa-user-nurse text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Medical Volunteer</h3>
+            <p class="text-sm opacity-80">Doctors, nurses, lab techs—your skills save lives.</p>
+          </div>
+          <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+            <div class="w-14 h-14 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4 mx-auto">
+              <i class="fas fa-utensils text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Kitchen Crew</h3>
+            <p class="text-sm opacity-80">Help cook and serve hot meals with kindness.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-xl p-8 max-w-2xl mx-auto">
+          <h3 class="text-2xl font-bold text-gray-800 mb-6">Get Started Today</h3>
+          <form id="join-form">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <label for="name" class="block text-gray-700 text-sm font-medium mb-2">Full Name</label>
+                <input type="text" id="name" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+              </div>
+              <div>
+                <label for="email" class="block text-gray-700 text-sm font-medium mb-2">Email Address</label>
+                <input type="email" id="email" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+              </div>
+              <div>
+                <label for="phone" class="block text-gray-700 text-sm font-medium mb-2">Phone Number</label>
+                <input type="tel" id="phone" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+              </div>
+              <div>
+                <label for="interest" class="block text-gray-700 text-sm font-medium mb-2">How would you like to help?</label>
+                <select id="interest" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+                  <option value="">Select an option</option>
+                  <option value="blood">Blood Donation</option>
+                  <option value="medical">Medical Volunteer</option>
+                  <option value="kitchen">Community Kitchen</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-6">
+              <label for="message" class="block text-gray-700 text-sm font-medium mb-2">Tell us about yourself</label>
+              <textarea id="message" rows="4" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500"></textarea>
+            </div>
+            <button type="submit" class="w-full donate-btn px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors">
+              Submit Application
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Donation Section -->
+  <section id="donate" class="py-20">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row">
+        <div class="md:w-1/2 mb-10 md:mb-0 md:pr-10">
+          <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">Your Support Changes Lives</h2>
+          <p class="text-gray-600 mb-6">Every contribution fuels life-saving initiatives—from blood bags and testing kits to fresh ingredients for community meals. Give once or monthly to sustain ongoing programs.</p>
+
+          <div class="mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">What your donation can provide:</h3>
+            <ul class="space-y-3">
+              <li class="flex items-start"><i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i><span class="text-gray-600">$25 – Nutritional meal kits for 5 people</span></li>
+              <li class="flex items-start"><i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i><span class="text-gray-600">$50 – Medical supplies for a mini-camp</span></li>
+              <li class="flex items-start"><i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i><span class="text-gray-600">$100 – Lab screening for blood safety</span></li>
+              <li class="flex items-start"><i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i><span class="text-gray-600">$500 – Sponsor a full-day medical outreach</span></li>
+            </ul>
+          </div>
+
+          <div class="p-6 bg-blue-50 rounded-lg border border-blue-100">
+            <h4 class="text-lg font-bold text-blue-800 mb-3">Monthly Giving</h4>
+            <p class="text-blue-800 mb-4">Join our Sustainers Club to power consistent, predictable impact all year round.</p>
+            <a href="#donate" class="inline-block px-6 py-2 bg-white text-blue-600 border border-blue-600 font-medium rounded-lg hover:bg-blue-50 transition-colors">Learn More</a>
+          </div>
+        </div>
+
+        <div class="md:w-1/2">
+          <div class="bg-white rounded-xl shadow-xl p-8">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Make a Donation</h3>
+            <form id="donation-form">
+              <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-medium mb-3">Donation Amount</label>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$25</button>
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$50</button>
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$100</button>
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$250</button>
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$500</button>
+                  <button type="button" class="donation-amount py-2 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600">$1000</button>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                  <input type="text" id="donation-custom-amount" placeholder="Other amount" class="form-input w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-medium mb-3">Donation Type</label>
+                <div class="flex items-center space-x-4">
+                  <label class="inline-flex items-center"><input type="radio" class="form-radio text-blue-600" name="donation_type" checked><span class="ml-2 text-gray-700">One-time</span></label>
+                  <label class="inline-flex items-center"><input type="radio" class="form-radio text-blue-600" name="donation_type"><span class="ml-2 text-gray-700">Monthly</span></label>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <label for="dedication" class="block text-gray-700 text-sm font-medium mb-2">Dedication (optional)</label>
+                <input type="text" id="dedication" placeholder="In honor/memory of someone" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500">
+              </div>
+
+              <div class="mb-6">
+                <label for="comment" class="block text-gray-700 text-sm font-medium mb-2">Comment (optional)</label>
+                <textarea id="comment" rows="2" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500"></textarea>
+              </div>
+
+              <button type="submit" class="w-full donate-btn px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl">Donate Now</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Impact Stories</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">Families fed, lives saved, communities strengthened.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white p-8 rounded-xl shadow-md">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop" alt="Portrait of Aisha, a mother who received free meals and healthcare" class="w-16 h-16 rounded-full object-cover mr-4" loading="lazy" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous">
+            <div>
+              <h4 class="font-bold text-gray-800">Aisha</h4>
+              <p class="text-sm text-gray-600">Community Kitchen Beneficiary</p>
+            </div>
+          </div>
+          <p class="text-gray-600">“With Nandhini foundation meals, I could focus on my children’s health. Their dignity-first approach changed our lives.”</p>
+          <div class="mt-4 flex text-yellow-400"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+
+        <div class="bg-white p-8 rounded-xl shadow-md">
+          <div class="flex items-center mb-4">
+            <img src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?q=80&w=200&auto=format&fit=crop" alt="Portrait of Dr. Kumar, a volunteer physician at medical camps" class="w-16 h-16 rounded-full object-cover mr-4" loading="lazy" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous">
+            <div>
+              <h4 class="font-bold text-gray-800">Dr. Kumar</h4>
+              <p class="text-sm text-gray-600">Volunteer Physician</p>
+            </div>
+          </div>
+          <p class="text-gray-600">“These camps bridge gaps in care. With organized donors and supplies, we deliver real outcomes every week.”</p>
+          <div class="mt-4 flex text-yellow-400"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section class="py-20 bg-blue-600 text-white">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Stay Connected</h2>
+        <p class="text-lg mb-8 opacity-90">Get alerts for donation requests, event updates, and impact reports.</p>
+        <form id="newsletter-form" class="max-w-xl mx-auto">
+          <div class="flex flex-col sm:flex-row gap-4">
+            <input type="email" id="newsletter-email" required placeholder="Your email address" class="flex-grow px-4 py-3 rounded-lg focus:outline-none text-gray-800">
+            <button type="submit" class="px-6 py-3 bg-white text-blue-600 font-medium rounded-lg hover:bg-gray-100 transition-colors whitespace-nowrap">Subscribe</button>
+          </div>
+          <p class="text-sm opacity-75 mt-3">We respect your privacy. Unsubscribe at any time.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300">
+    <div class="container mx-auto px-4 py-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-lg font-bold text-white mb-4">Nandhini foundation</h3>
+          <p class="text-sm mb-4">Blood, food, and medical support—powered by people like you.</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold text-white mb-4">Quick Links</h3>
+          <ul class="space-y-2">
+            <li><a href="#home" class="footer-link text-sm hover:text-white transition-colors">Home</a></li>
+            <li><a href="#about" class="footer-link text-sm hover:text-white transition-colors">About</a></li>
+            <li><a href="#events" class="footer-link text-sm hover:text-white transition-colors">Events</a></li>
+            <li><a href="#join" class="footer-link text-sm hover:text-white transition-colors">Volunteer</a></li>
+            <li><a href="#donate" class="footer-link text-sm hover:text-white transition-colors">Donate</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold text-white mb-4">Programs</h3>
+          <ul class="space-y-2">
+            <li><a href="#events" class="footer-link text-sm hover:text-white transition-colors">Blood Drives</a></li>
+            <li><a href="#events" class="footer-link text-sm hover:text-white transition-colors">Medical Camps</a></li>
+            <li><a href="#gallery" class="footer-link text-sm hover:text-white transition-colors">Community Kitchens</a></li>
+            <li><a href="#gallery" class="footer-link text-sm hover:text-white transition-colors">Impact Gallery</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold text-white mb-4">Contact Us</h3>
+          <address class="not-italic text-sm">
+            <div class="mb-2"><i class="fas fa-map-marker-alt mr-2 text-teal-400"></i><span id="footer-address">124 Bridge Street, Hopeville, HV 10101</span></div>
+            <div class="mb-2"><i class="fas fa-phone-alt mr-2 text-teal-400"></i><span id="footer-phone">(555) 123-4567</span></div>
+            <div class="mb-2"><i class="fas fa-envelope mr-2 text-teal-400"></i><span id="footer-email">hello@nandhinifoundation.org</span></div>
+          </address>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+        <p class="text-xs text-gray-500 mb-4 md:mb-0">© 2026 Nandhini foundation. All Rights Reserved.</p>
+        <div class="flex flex-wrap items-center gap-6">
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition-colors">Terms of Service</a>
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition-colors">Cookie Policy</a>
+          <a href="./admin.html" class="text-xs text-gray-400 hover:text-white transition-colors inline-flex items-center gap-1.5">
+            <i class="fas fa-lock text-[10px]" aria-hidden="true"></i>Admin Panel
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Gallery Lightbox Dialog -->
+  <dialog id="gallery-lightbox" class="gallery-lightbox m-auto max-w-4xl w-[92vw] rounded-2xl bg-black/95 p-3 sm:p-4 text-white border border-white/15 shadow-2xl">
+    <div class="flex items-center justify-between gap-4 pb-3">
+      <p id="lightbox-caption" class="text-sm text-white/85 truncate"></p>
+      <button type="button" id="lightbox-close" aria-label="Close photo viewer" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+    <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-full rounded-xl object-contain bg-black" />
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="site-toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-medium text-white shadow-2xl border border-white/10"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try { if (window.gsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger); } } catch(e) { /* no-op */ }
+
+      // Navbar scroll effect & mobile menu
+      const navbar = document.querySelector('.navbar');
+      const syncNavbar = () => {
+        if (window.scrollY > 50) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+      };
+      syncNavbar();
+      window.addEventListener('scroll', syncNavbar, { passive: true });
+
+      const mobileMenuBtn = document.getElementById('mobile-menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenuBtn && mobileMenu) {
+        const closeMobileMenu = () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        };
+        mobileMenuBtn.addEventListener('click', () => {
+          const isOpen = !mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        mobileMenu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', closeMobileMenu);
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeMobileMenu();
+        });
+      }
+
+      // Toast helper
+      const toastEl = document.getElementById('site-toast');
+      let toastTimer = null;
+      const showToast = (msg, isError = false) => {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden', 'bg-slate-900', 'bg-red-700');
+        toastEl.classList.add(isError ? 'bg-red-700' : 'bg-slate-900');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastEl.classList.add('hidden'), 3600);
+      };
+
+      // Gallery lightbox
+      const lightbox = document.getElementById('gallery-lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxClose = document.getElementById('lightbox-close');
+      if (lightbox && lightboxClose) {
+        lightboxClose.addEventListener('click', () => lightbox.close());
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) lightbox.close();
+        });
+      }
+      const openLightbox = (src, alt, caption) => {
+        if (!lightbox || !lightboxImg) return;
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || '';
+        if (lightboxCaption) lightboxCaption.textContent = caption || alt || '';
+        if (typeof lightbox.showModal === 'function') lightbox.showModal();
+      };
+
+      // Counters on reveal (supports dynamic refresh from Admin Panel)
+      let counterObservers = [];
+      const initCounters = () => {
+        counterObservers.forEach((obs) => obs.disconnect());
+        counterObservers = [];
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+        counters.forEach((counter) => {
+          const target = Math.max(0, parseInt(counter.getAttribute('data-target'), 10) || 0);
+          counter.innerText = '0';
+          const updateCount = () => {
+            const count = parseInt(counter.innerText, 10) || 0;
+            const increment = Math.max(1, Math.floor(target / speed));
+            if (count < target) {
+              counter.innerText = String(Math.min(target, count + increment));
+              requestAnimationFrame(updateCount);
+            } else {
+              counter.innerText = String(target);
+            }
+          };
+          if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+              if (entries[0].isIntersecting) {
+                updateCount();
+                observer.unobserve(entries[0].target);
+              }
+            });
+            observer.observe(counter);
+            counterObservers.push(observer);
+          } else {
+            updateCount();
+          }
+        });
+      };
+
+      // Card reveal on scroll
+      if (window.gsap) {
+        document.querySelectorAll('.card').forEach((card, index) => {
+          gsap.fromTo(card, { opacity: 0, y: 50 }, {
+            opacity: 1, y: 0, duration: 0.5, delay: index * 0.1,
+            scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none none' },
+            onComplete: () => card.classList.add('animate')
+          });
+        });
+      }
+
+      // Smooth scrolling for navigation links (safe for "#")
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          const selector = this.getAttribute('href');
+          if (!selector || selector === '#') return;
+          const target = document.querySelector(selector);
+          if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+        });
+      });
+
+      // Events Swiper initializer (safe to re-run on live admin updates)
+      let eventSwiperInstance = null;
+      const initEventSwiper = () => {
+        if (!window.Swiper) return;
+        if (eventSwiperInstance) {
+          try { eventSwiperInstance.destroy(true, true); } catch (e) { /* no-op */ }
+          eventSwiperInstance = null;
+        }
+        const slideCount = document.querySelectorAll('#events-wrapper .swiper-slide').length;
+        eventSwiperInstance = new Swiper('.event-swiper', {
+          slidesPerView: 1,
+          spaceBetween: 24,
+          loop: slideCount > 3,
+          autoplay: slideCount > 1 ? { delay: 4000, disableOnInteraction: false } : false,
+          pagination: { el: '.swiper-pagination', clickable: true },
+          breakpoints: { 768: { slidesPerView: Math.min(2, Math.max(1, slideCount)) }, 1024: { slidesPerView: Math.min(3, Math.max(1, slideCount)) } }
+        });
+      };
+
+      // 3D tilt on program cards
+      if (window.VanillaTilt) { VanillaTilt.init(document.querySelectorAll('.tilt-card')); }
+
+      // Fourza Media-style Fullscreen Hero Slider (GSAP crossfade + Ken Burns + Portrait/Landscape + drag/swipe/keyboard)
+      let cleanupHeroSlider = null;
+      const mountHeroSlider = (slidesData, heroSettings) => {
+        if (typeof cleanupHeroSlider === 'function') {
+          cleanupHeroSlider();
+          cleanupHeroSlider = null;
+        }
+
+        const heroSlider = document.querySelector('.hero-slider');
+        const track = document.getElementById('hero-slides-track');
+        const dotsContainer = document.getElementById('hero-dots-container');
+        const prevBtn = document.getElementById('hero-prev');
+        const nextBtn = document.getElementById('hero-next');
+        if (!heroSlider || !track || !dotsContainer) return;
+
+        const activeSlides = (slidesData || []).filter((s) => s && s.src && s.enabled !== false);
+        if (activeSlides.length === 0) return;
+
+        // Build slides DOM
+        track.innerHTML = '';
+        dotsContainer.innerHTML = '';
+
+        const heroSlides = [];
+        const heroImages = [];
+        const heroDots = [];
+
+        activeSlides.forEach((slideItem, idx) => {
+          const isFirst = idx === 0;
+          const isPortrait = slideItem.orientation === 'portrait';
+
+          const slideEl = document.createElement('div');
+          slideEl.className = 'hero-slide absolute inset-0 h-full w-full overflow-hidden bg-black gpu-layer' + (isFirst ? '' : ' pointer-events-none');
+          slideEl.dataset.slideIndex = String(idx);
+          slideEl.setAttribute('aria-hidden', String(!isFirst));
+          slideEl.style.opacity = isFirst ? '1' : '0';
+          slideEl.style.visibility = isFirst ? 'visible' : 'hidden';
+          slideEl.style.zIndex = isFirst ? '2' : '0';
+
+          // Fourza Media portrait radial backdrop (desktop/tablet)
+          if (isPortrait) {
+            const backdrop = document.createElement('div');
+            backdrop.setAttribute('aria-hidden', 'true');
+            backdrop.className = 'hero-portrait-backdrop pointer-events-none absolute inset-0 hidden sm:block';
+            slideEl.appendChild(backdrop);
+          }
+
+          const imgEl = document.createElement('img');
+          imgEl.src = slideItem.src;
+          imgEl.alt = slideItem.alt || 'Nandhini Foundation showcase photo';
+          imgEl.draggable = false;
+          imgEl.decoding = 'async';
+          imgEl.loading = idx <= 1 ? 'eager' : 'lazy';
+          imgEl.setAttribute('fetchpriority', isFirst ? 'high' : 'low');
+          imgEl.style.objectPosition = slideItem.position || 'center 35%';
+          imgEl.className = 'hero-slide-img relative z-[1] h-full w-full will-change-transform select-none ' +
+            (isPortrait ? 'is-portrait object-cover sm:mx-auto sm:object-contain' : 'object-cover');
+
+          slideEl.appendChild(imgEl);
+          track.appendChild(slideEl);
+          heroSlides.push(slideEl);
+          heroImages.push(imgEl);
+
+          // Pill dot button
+          const dotBtn = document.createElement('button');
+          dotBtn.type = 'button';
+          dotBtn.className = 'hero-dot group flex h-6 w-6 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400' + (isFirst ? ' is-active' : '');
+          dotBtn.dataset.slideTo = String(idx);
+          dotBtn.setAttribute('aria-label', 'Go to hero slide ' + (idx + 1));
+          if (isFirst) dotBtn.setAttribute('aria-current', 'true');
+          const bar = document.createElement('span');
+          bar.className = 'hero-dot-bar';
+          dotBtn.appendChild(bar);
+          dotsContainer.appendChild(dotBtn);
+          heroDots.push(dotBtn);
+        });
+
+        const slideCount = heroSlides.length;
+        const AUTOPLAY_MS = Math.max(1500, parseInt(heroSettings && heroSettings.autoplayMs, 10) || 3000);
+        const PAUSE_ON_HOVER = !heroSettings || heroSettings.pauseOnHover !== false;
+        const SWIPE_THRESHOLD = 40;
+        const DRAG_THRESHOLD = 50;
+        const prefersReducedMotion = () =>
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let activeIndex = 0;
+        let prevIndex = null;
+        let isInView = true;
+        let isHovered = false;
+        let isDragging = false;
+        let autoplayTimer = null;
+        let touchStartX = null;
+        let mouseStartX = null;
+
+        const preloadSlide = (idx) => {
+          const img = heroImages[idx];
+          if (img && img.loading === 'lazy') img.loading = 'eager';
+        };
+
+        const updateDots = (currentIdx) => {
+          heroDots.forEach((dot, idx) => {
+            const isCurrent = idx === currentIdx;
+            dot.classList.toggle('is-active', isCurrent);
+            if (isCurrent) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+          });
+        };
+
+        const renderSlides = (nextIdx) => {
+          const reduced = prefersReducedMotion();
+          const hasGsap = Boolean(window.gsap);
+          const outgoingIdx = prevIndex;
+
+          heroSlides.forEach((slide, idx) => {
+            const isActive = idx === nextIdx;
+            const isOutgoing = idx === outgoingIdx && outgoingIdx !== nextIdx;
+            const img = heroImages[idx];
+
+            slide.setAttribute('aria-hidden', String(!isActive));
+            slide.classList.toggle('pointer-events-none', !isActive);
+
+            if (!hasGsap || reduced) {
+              if (hasGsap) {
+                gsap.killTweensOf(slide);
+                if (img) gsap.killTweensOf(img);
+                gsap.set(slide, { autoAlpha: isActive ? 1 : 0, zIndex: isActive ? 2 : 0 });
+                if (img) gsap.set(img, { scale: 1 });
+              } else {
+                slide.style.opacity = isActive ? '1' : '0';
+                slide.style.visibility = isActive ? 'visible' : 'hidden';
+                slide.style.zIndex = isActive ? '2' : '0';
+                if (img) img.style.transform = 'scale(1)';
+              }
+              return;
+            }
+
+            if (isActive) {
+              gsap.killTweensOf(slide);
+              if (img) gsap.killTweensOf(img);
+              gsap.set(slide, { zIndex: 2 });
+              if (outgoingIdx === null) {
+                gsap.set(slide, { autoAlpha: 1 });
+              } else {
+                gsap.to(slide, { autoAlpha: 1, duration: 0.9, ease: 'power2.inOut', overwrite: 'auto' });
+              }
+              if (img) {
+                gsap.fromTo(img, { scale: 1 }, { scale: 1.045, duration: 3.05, ease: 'power1.out', overwrite: 'auto' });
+              }
+            } else if (isOutgoing) {
+              gsap.killTweensOf(slide);
+              gsap.set(slide, { zIndex: 1 });
+              gsap.to(slide, { autoAlpha: 0, duration: 0.9, ease: 'power2.inOut', overwrite: 'auto' });
+            } else {
+              gsap.set(slide, { autoAlpha: 0, zIndex: 0 });
+            }
+          });
+
+          prevIndex = nextIdx;
+          updateDots(nextIdx);
+          preloadSlide((nextIdx + 1) % slideCount);
+        };
+
+        const stopAutoplay = () => {
+          if (autoplayTimer !== null) {
+            window.clearInterval(autoplayTimer);
+            autoplayTimer = null;
+          }
+        };
+
+        const startAutoplay = () => {
+          stopAutoplay();
+          if (!isInView || (PAUSE_ON_HOVER && isHovered) || isDragging || slideCount <= 1 || prefersReducedMotion()) return;
+          autoplayTimer = window.setInterval(() => {
+            goToSlide((activeIndex + 1) % slideCount, false);
+          }, AUTOPLAY_MS);
+        };
+
+        const goToSlide = (targetIdx, resetTimer = true) => {
+          const normalized = ((targetIdx % slideCount) + slideCount) % slideCount;
+          if (normalized === activeIndex && prevIndex !== null) return;
+          activeIndex = normalized;
+          renderSlides(activeIndex);
+          if (resetTimer) startAutoplay();
+        };
+
+        const nextSlide = () => goToSlide(activeIndex + 1, true);
+        const prevSlide = () => goToSlide(activeIndex - 1, true);
+
+        renderSlides(0);
+        startAutoplay();
+
+        let heroObserver = null;
+        if ('IntersectionObserver' in window) {
+          heroObserver = new IntersectionObserver(
+            ([entry]) => {
+              isInView = entry.isIntersecting;
+              if (isInView) startAutoplay();
+              else stopAutoplay();
+            },
+            { threshold: 0.1 }
+          );
+          heroObserver.observe(heroSlider);
+        }
+
+        const onVisChange = () => {
+          if (document.hidden) stopAutoplay();
+          else startAutoplay();
+        };
+        const onPrevClick = (e) => { e.stopPropagation(); prevSlide(); };
+        const onNextClick = (e) => { e.stopPropagation(); nextSlide(); };
+        const onMouseEnter = () => { isHovered = true; if (PAUSE_ON_HOVER) stopAutoplay(); };
+        const onMouseLeave = () => { mouseStartX = null; isHovered = false; isDragging = false; startAutoplay(); };
+        const onMouseDown = (e) => {
+          if (e.target.closest('button, a')) return;
+          isDragging = true;
+          stopAutoplay();
+          mouseStartX = e.clientX;
+        };
+        const onMouseUp = (e) => {
+          if (mouseStartX !== null) {
+            const delta = mouseStartX - e.clientX;
+            if (delta > DRAG_THRESHOLD) nextSlide();
+            else if (delta < -DRAG_THRESHOLD) prevSlide();
+            mouseStartX = null;
+          }
+          isDragging = false;
+          startAutoplay();
+        };
+        const onTouchStart = (e) => {
+          if (e.target.closest('button, a')) return;
+          isDragging = true;
+          stopAutoplay();
+          touchStartX = e.touches[0].clientX;
+        };
+        const onTouchEnd = (e) => {
+          isDragging = false;
+          if (touchStartX !== null) {
+            const delta = touchStartX - e.changedTouches[0].clientX;
+            if (delta > SWIPE_THRESHOLD) nextSlide();
+            else if (delta < -SWIPE_THRESHOLD) prevSlide();
+            touchStartX = null;
+          }
+          startAutoplay();
+        };
+        const onKeyDown = (e) => {
+          if (!isInView) return;
+          const tag = document.activeElement && document.activeElement.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.key === 'ArrowLeft') prevSlide();
+          else if (e.key === 'ArrowRight') nextSlide();
+        };
+
+        heroDots.forEach((dot, idx) => {
+          dot.addEventListener('click', (e) => { e.stopPropagation(); goToSlide(idx, true); });
+        });
+        if (prevBtn) prevBtn.addEventListener('click', onPrevClick);
+        if (nextBtn) nextBtn.addEventListener('click', onNextClick);
+        document.addEventListener('visibilitychange', onVisChange);
+        heroSlider.addEventListener('mouseenter', onMouseEnter);
+        heroSlider.addEventListener('mouseleave', onMouseLeave);
+        heroSlider.addEventListener('mousedown', onMouseDown);
+        heroSlider.addEventListener('mouseup', onMouseUp);
+        heroSlider.addEventListener('touchstart', onTouchStart, { passive: true });
+        heroSlider.addEventListener('touchend', onTouchEnd, { passive: true });
+        window.addEventListener('keydown', onKeyDown);
+
+        cleanupHeroSlider = () => {
+          stopAutoplay();
+          if (heroObserver) heroObserver.disconnect();
+          if (prevBtn) prevBtn.removeEventListener('click', onPrevClick);
+          if (nextBtn) nextBtn.removeEventListener('click', onNextClick);
+          document.removeEventListener('visibilitychange', onVisChange);
+          heroSlider.removeEventListener('mouseenter', onMouseEnter);
+          heroSlider.removeEventListener('mouseleave', onMouseLeave);
+          heroSlider.removeEventListener('mousedown', onMouseDown);
+          heroSlider.removeEventListener('mouseup', onMouseUp);
+          heroSlider.removeEventListener('touchstart', onTouchStart);
+          heroSlider.removeEventListener('touchend', onTouchEnd);
+          window.removeEventListener('keydown', onKeyDown);
+        };
+      };
+
+      // Hydrate entire homepage from NandhiniStore (default 7 real photos + any Admin Panel edits)
+      const applySiteData = (data) => {
+        if (!data) return;
+
+        // 1. Hero Slider
+        mountHeroSlider(data.heroSlides, data.heroSettings);
+
+        // 2. Mission Intro
+        if (data.mission) {
+          const h1 = document.getElementById('mission-heading');
+          if (h1) {
+            h1.textContent = '';
+            h1.appendChild(document.createTextNode(data.mission.headingPrefix || ''));
+            const span = document.createElement('span');
+            span.className = 'text-blue-600';
+            span.textContent = data.mission.headingHighlight || '';
+            h1.appendChild(span);
+            h1.appendChild(document.createTextNode(data.mission.headingSuffix || ''));
+          }
+          const sub = document.getElementById('mission-subtitle');
+          if (sub && data.mission.subtitle) sub.textContent = data.mission.subtitle;
+          const pCta = document.getElementById('mission-primary-cta');
+          if (pCta) {
+            if (data.mission.primaryCtaText) pCta.textContent = data.mission.primaryCtaText;
+            if (data.mission.primaryCtaHref) pCta.setAttribute('href', data.mission.primaryCtaHref);
+          }
+          const sCta = document.getElementById('mission-secondary-cta');
+          if (sCta) {
+            if (data.mission.secondaryCtaText) sCta.textContent = data.mission.secondaryCtaText;
+            if (data.mission.secondaryCtaHref) sCta.setAttribute('href', data.mission.secondaryCtaHref);
+          }
+        }
+
+        // 3. Stats
+        const statsGrid = document.getElementById('stats-grid');
+        if (statsGrid && Array.isArray(data.stats) && data.stats.length > 0) {
+          statsGrid.innerHTML = '';
+          data.stats.forEach((st) => {
+            const box = document.createElement('div');
+            box.className = 'counter-box p-6 text-center';
+            const num = document.createElement('div');
+            num.className = 'text-4xl md:text-5xl font-bold text-blue-600 mb-2 counter';
+            num.setAttribute('data-target', String(st.target || 0));
+            num.textContent = '0';
+            const lbl = document.createElement('p');
+            lbl.className = 'text-gray-600';
+            lbl.textContent = st.label || '';
+            box.appendChild(num);
+            box.appendChild(lbl);
+            statsGrid.appendChild(box);
+          });
+          initCounters();
+        }
+
+        // 4. About Section
+        if (data.about) {
+          const aboutImg = document.getElementById('about-image');
+          if (aboutImg && data.about.image) {
+            aboutImg.src = data.about.image;
+            aboutImg.alt = data.about.imageAlt || data.about.heading || 'About Nandhini foundation';
+          }
+          const aboutH = document.getElementById('about-heading');
+          if (aboutH && data.about.heading) aboutH.textContent = data.about.heading;
+          const aboutP1 = document.getElementById('about-p1');
+          if (aboutP1 && data.about.paragraph1) aboutP1.textContent = data.about.paragraph1;
+          const aboutP2 = document.getElementById('about-p2');
+          if (aboutP2 && data.about.paragraph2) aboutP2.textContent = data.about.paragraph2;
+        }
+
+        // 5. Events Swiper
+        const eventsWrap = document.getElementById('events-wrapper');
+        if (eventsWrap && Array.isArray(data.events) && data.events.length > 0) {
+          eventsWrap.innerHTML = '';
+          data.events.forEach((evt) => {
+            const slide = document.createElement('div');
+            slide.className = 'swiper-slide';
+            const card = document.createElement('div');
+            card.className = 'rounded-xl overflow-hidden shadow-lg bg-white h-full';
+            const img = document.createElement('img');
+            img.src = evt.image || './assets/hero/hero-02.jpg';
+            img.alt = evt.alt || evt.title || 'Community event';
+            img.className = 'w-full h-64 object-cover object-top';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            const body = document.createElement('div');
+            body.className = 'p-6';
+            const h3 = document.createElement('h3');
+            h3.className = 'text-xl font-bold text-gray-800';
+            h3.textContent = evt.title || '';
+            const p = document.createElement('p');
+            p.className = 'text-gray-600 mt-2';
+            p.textContent = evt.schedule || '';
+            body.appendChild(h3);
+            body.appendChild(p);
+            card.appendChild(img);
+            card.appendChild(body);
+            slide.appendChild(card);
+            eventsWrap.appendChild(slide);
+          });
+          initEventSwiper();
+        }
+
+        // 6. Gallery Grid ("In Action") with Lightbox
+        const galleryGrid = document.getElementById('gallery-grid');
+        if (galleryGrid && Array.isArray(data.gallery) && data.gallery.length > 0) {
+          galleryGrid.innerHTML = '';
+          data.gallery.forEach((item) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'gallery-item group text-left rounded-lg overflow-hidden shadow-md hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 bg-gray-900';
+            tile.setAttribute('aria-label', 'View photo: ' + (item.caption || item.alt || 'Gallery image'));
+
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = item.alt || item.caption || 'Nandhini Foundation community moment';
+            img.className = 'w-full h-64 object-cover object-top';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            tile.appendChild(img);
+
+            if (item.caption) {
+              const cap = document.createElement('div');
+              cap.className = 'relative z-10 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 truncate';
+              cap.textContent = item.caption;
+              tile.appendChild(cap);
+            }
+
+            tile.addEventListener('click', () => openLightbox(item.src, item.alt, item.caption));
+            galleryGrid.appendChild(tile);
+          });
+        }
+
+        // 7. Footer Contact
+        if (data.contact) {
+          const addr = document.getElementById('footer-address');
+          if (addr && data.contact.address) addr.textContent = data.contact.address;
+          const phone = document.getElementById('footer-phone');
+          if (phone && data.contact.phone) phone.textContent = data.contact.phone;
+          const email = document.getElementById('footer-email');
+          if (email && data.contact.email) email.textContent = data.contact.email;
+        }
+      };
+
+      // Boot site data + subscribe to live Admin Panel updates
+      const bootSite = async () => {
+        if (window.NandhiniStore) {
+          const data = await window.NandhiniStore.loadSiteData();
+          applySiteData(data);
+          window.NandhiniStore.onSync(async (msg) => {
+            if (msg && msg.type === 'site_data_updated') {
+              const fresh = await window.NandhiniStore.loadSiteData();
+              applySiteData(fresh);
+            }
+          });
+        } else {
+          initCounters();
+          initEventSwiper();
+        }
+      };
+      bootSite();
+
+      // Donation amount selection UI
+      const amountButtons = document.querySelectorAll('.donation-amount');
+      const customAmountInput = document.getElementById('donation-custom-amount');
+      let selectedDonationAmount = '';
+      amountButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          amountButtons.forEach((b) => b.classList.remove('selected', 'bg-blue-50'));
+          btn.classList.add('selected', 'bg-blue-50');
+          selectedDonationAmount = btn.textContent.trim();
+          if (customAmountInput) customAmountInput.value = '';
+        });
+      });
+
+      // Wire Join / Volunteer Form -> Admin Submissions Inbox
+      const joinForm = document.getElementById('join-form');
+      if (joinForm) {
+        joinForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = (document.getElementById('name')?.value || '').trim();
+          const email = (document.getElementById('email')?.value || '').trim();
+          const phone = (document.getElementById('phone')?.value || '').trim();
+          const interest = (document.getElementById('interest')?.value || '').trim();
+          const message = (document.getElementById('message')?.value || '').trim();
+          if (!name || (!email && !phone)) {
+            showToast('Please enter your name and an email or phone number.', true);
+            return;
+          }
+          if (window.NandhiniStore) {
+            await window.NandhiniStore.addSubmission({
+              type: 'volunteer',
+              name,
+              email,
+              phone,
+              interest: interest || 'general',
+              message
+            });
+          }
+          joinForm.reset();
+          showToast('Thank you! Your volunteer application has been received.');
+        });
+      }
+
+      // Wire Donation Form -> Admin Submissions Inbox
+      const donationForm = document.getElementById('donation-form');
+      if (donationForm) {
+        donationForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const customVal = (customAmountInput?.value || '').trim();
+          const amount = customVal ? ('$' + customVal.replace(/^\$/, '')) : (selectedDonationAmount || '$25');
+          const typeRadio = donationForm.querySelector('input[name="donation_type"]:checked');
+          const frequency = typeRadio && typeRadio.nextElementSibling ? typeRadio.nextElementSibling.textContent.trim() : 'One-time';
+          const dedication = (document.getElementById('dedication')?.value || '').trim();
+          const comment = (document.getElementById('comment')?.value || '').trim();
+          if (window.NandhiniStore) {
+            await window.NandhiniStore.addSubmission({
+              type: 'donation',
+              amount,
+              frequency,
+              dedication,
+              message: comment
+            });
+          }
+          donationForm.reset();
+          selectedDonationAmount = '';
+          amountButtons.forEach((b) => b.classList.remove('selected', 'bg-blue-50'));
+          showToast('Thank you! Your ' + amount + ' (' + frequency + ') donation pledge was recorded.');
+        });
+      }
+
+      // Wire Newsletter Form -> Admin Submissions Inbox
+      const newsletterForm = document.getElementById('newsletter-form');
+      if (newsletterForm) {
+        newsletterForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = (document.getElementById('newsletter-email')?.value || '').trim();
+          if (!email) return;
+          if (window.NandhiniStore) {
+            await window.NandhiniStore.addSubmission({
+              type: 'newsletter',
+              email
+            });
+          }
+          newsletterForm.reset();
+          showToast('Subscribed! You will receive Nandhini Foundation updates.');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
